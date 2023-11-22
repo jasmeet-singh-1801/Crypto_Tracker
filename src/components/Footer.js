@@ -38,7 +38,7 @@ const Footer = () => {
               label={
                 <i class="fa fa-envelope mr-3 pb-3"> Mail Us</i>
               }
-              mailto="mailto:#!"
+              mailto="mailto:"
             />
 
             <p>
