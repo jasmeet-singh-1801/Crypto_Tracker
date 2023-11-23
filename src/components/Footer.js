@@ -29,7 +29,7 @@ const Footer = () => {
             </div>
 
           <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
-            <h6 class="text-uppercase font-weight-bold">Contact</h6>
+            <h6 class="text-uppercase font-weight-bold">Information</h6>
             <hr class="deep-purple accent-2 mb-4 mt-0 d-inline-block mx-auto" />
             <p>
               <i class="fas fa-home mr-3 fa fa-location"></i>
@@ -38,14 +38,14 @@ const Footer = () => {
               label={
                 <i class="fa fa-envelope mr-3 pb-3"> Mail Us</i>
               }
-              mailto="mailto:#!"
+              mailto="mailto:"
             />
 
             <p>
-              <i class="fa fa-phone mr-3 "></i> Number #1
+              <i class="fa fa-phone mr-3 "></i> 
             </p>
             <p>
-              <i class="fa fa-phone mr-3"></i> Number #2
+              <i class="fa fa-phone mr-3"></i> 
             </p>
           </div>
 
