@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router";
 import { useMoney } from "../lib/money";
 import { usePreferences } from "../lib/preferences";
 import type { ExchangeRate } from "../types";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const COMMON = ["INR", "USD", "EUR", "GBP"];
 
@@ -27,6 +28,7 @@ export function Header() {
           <optgroup label="All">{rates.filter((r) => !COMMON.includes(r.code)).map(option)}</optgroup>
         </select>
       </label>
+      <ThemeSwitch />
       {missing && <p role="status">There is no exchange rate for {chosen} right now. Amounts are in US dollars.</p>}
     </header>
   );

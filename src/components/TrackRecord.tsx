@@ -14,9 +14,9 @@ export function TrackRecord({ name, forecasts }: { name: string; forecasts: Past
     <>
       <p>For {name}, the range held in <strong>{inside} of {forecasts.length}</strong> weeks.</p>
       <ul className="legend" aria-hidden="true">
-        <li><svg width="14" height="14"><rect width="14" height="14" rx="2" fill="#3d5572" /></svg> Forecast range</li>
-        <li><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#f3f4f6" /></svg> Real change, inside</li>
-        <li><svg width="14" height="14"><path d="M7 1L13 12H1Z" fill="#ff7b7b" /></svg> Real change, outside</li>
+        <li><svg width="14" height="14"><rect width="14" height="14" rx="2" fill="var(--range)" /></svg> Forecast range</li>
+        <li><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="var(--text)" /></svg> Real change, inside</li>
+        <li><svg width="14" height="14"><path d="M7 1L13 12H1Z" fill="var(--down)" /></svg> Real change, outside</li>
       </ul>
       <div className="chart" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
@@ -24,14 +24,14 @@ export function TrackRecord({ name, forecasts }: { name: string; forecasts: Past
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="time" minTickGap={48} tickFormatter={formatShortDay} stroke={GRID} tick={tick} />
             <YAxis width={56} tickFormatter={(v: number) => `${v}%`} axisLine={false} tickLine={false} tick={tick} />
-            <ReferenceLine y={0} stroke="#5f6875" />
+            <ReferenceLine y={0} stroke="var(--quiet)" />
             <Tooltip
               {...tooltipStyle} cursor={{ fill: GRID }} labelFormatter={(t) => `7 days from ${formatDay(Number(t))}`}
               formatter={(v) => (Array.isArray(v) ? v.map((n) => formatPercent(Number(n))).join(" to ") : formatPercent(Number(v)))}
             />
-            <Bar name="Forecast range" dataKey="range" fill="#3d5572" radius={2} isAnimationActive={false} />
-            <Scatter name="Real change, inside" dataKey="held" fill="#f3f4f6" isAnimationActive={false} />
-            <Scatter name="Real change, outside" dataKey="missed" fill="#ff7b7b" shape="triangle" isAnimationActive={false} />
+            <Bar name="Forecast range" dataKey="range" fill="var(--range)" radius={2} isAnimationActive={false} />
+            <Scatter name="Real change, inside" dataKey="held" fill="var(--text)" isAnimationActive={false} />
+            <Scatter name="Real change, outside" dataKey="missed" fill="var(--down)" shape="triangle" isAnimationActive={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

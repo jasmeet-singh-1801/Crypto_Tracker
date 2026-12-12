@@ -24,7 +24,7 @@ export function CompareChart({ rows, series }: { rows: { time: number; prices: n
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="time" minTickGap={48} tickFormatter={formatShortDay} stroke={GRID} tick={tick} />
             <YAxis domain={["auto", "auto"]} width={56} tickFormatter={(v: number) => `$${Math.round(v)}`} axisLine={false} tickLine={false} tick={tick} />
-            <ReferenceLine y={100} stroke="#5f6875" />
+            <ReferenceLine y={100} stroke="var(--quiet)" />
             <Tooltip {...tooltipStyle} formatter={(v) => formatPrice(Number(v), "USD")} labelFormatter={(t) => formatDay(Number(t))} />
             {series.map((s, i) => (
               <Line

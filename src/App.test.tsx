@@ -243,3 +243,13 @@ it("welcomes visitors without asking any price service, and leads to the pages",
   await userEvent.click(screen.getByRole("link", { name: "Open the market" }));
   expect(await screen.findByRole("heading", { level: 1, name: "Top 100 cryptocurrencies" })).toBeInTheDocument();
 });
+
+it("switches between dark and light, and remembers the choice", async () => {
+  open();
+  await userEvent.click(screen.getByRole("button", { name: "Use light mode" }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  expect(localStorage.getItem("theme")).toBe("light");
+  await userEvent.click(screen.getByRole("button", { name: "Use dark mode" }));
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  localStorage.removeItem("theme");
+});

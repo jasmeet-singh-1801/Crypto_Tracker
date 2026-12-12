@@ -35,7 +35,7 @@ export default function WelcomePage() {
         <RecordStrip forecasts={bitcoin} />
         <figcaption>
           The last {bitcoin.length} weekly test forecasts for Bitcoin. The real price ended inside the blue range{" "}
-          <strong>{bitcoin.filter(isInside).length} times</strong> (white dots) and outside it{" "}
+          <strong>{bitcoin.filter(isInside).length} times</strong> (round dots) and outside it{" "}
           <strong>{bitcoin.filter((f) => !isInside(f)).length} times</strong> (red triangles).
         </figcaption>
       </figure>

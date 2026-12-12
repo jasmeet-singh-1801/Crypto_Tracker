@@ -61,6 +61,8 @@ docker compose start
 - **Forecast**: the ranges for 22 coins, a year of past forecasts, the test results, the live
   results, and the status of the worker and its models.
 
+Every page has a dark and a light theme. The switch is in the header, and the browser remembers the choice.
+
 ![Market page with market totals, the biggest movers and the coin table](docs/market.png)
 ![Bitcoin page with details, forecast and price history](docs/coin.png)
 ![Compare page with four coins over one year](docs/compare.png)

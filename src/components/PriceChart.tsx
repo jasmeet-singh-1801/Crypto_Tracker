@@ -37,7 +37,7 @@ export function PriceChart({ points, currency, hourly, volumeNote }: { points: P
               <XAxis dataKey="time" hide />
               <YAxis width={72} tickCount={3} tickFormatter={(v: number) => formatCompact(v, currency)} axisLine={false} tickLine={false} tick={tick} />
               <Tooltip {...tooltipStyle} cursor={{ fill: GRID }} formatter={(v) => [formatCompact(Number(v), currency), "Volume"]} labelFormatter={(t) => full(Number(t))} />
-              <Bar dataKey="volume" fill="#5f6875" isAnimationActive={false} />
+              <Bar dataKey="volume" fill="var(--quiet)" isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
