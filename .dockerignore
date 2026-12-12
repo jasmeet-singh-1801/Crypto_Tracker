@@ -1,0 +1,14 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!eslint.config.js
+!index.html
+!public
+!src
+!ml
+!server
+**/.cache
+**/__pycache__
+**/test_*.py

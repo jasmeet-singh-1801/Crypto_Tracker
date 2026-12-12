@@ -1,0 +1,119 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router";
+
+import { logoUrl } from "../api/coinpaprika";
+import { bundledForecast, type ForecastData } from "../api/forecast";
+import { binanceHistoryQuery, forecastDataQuery, topCoinsQuery } from "../api/queries";
+import { ErrorMessage } from "../components/ErrorMessage";
+import { LiveRecord } from "../components/LiveRecord";
+import { TrackRecord } from "../components/TrackRecord";
+import { formatDay } from "../lib/dates";
+import { FORECAST_HISTORY_DAYS, forecastCoin } from "../lib/forecast";
+import { formatPercent } from "../lib/format";
+import { useMoney } from "../lib/money";
+import type { Coin } from "../types";
+
+const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+const improvement = (value: number, simple: number) => `${((1 - value / simple) * 100).toFixed(1)}% lower`;
+
+function ForecastRow({ coin, model }: { coin: Coin; model: ForecastData["model"] }) {
+  const { price } = useMoney();
+  const { data, error, dataUpdatedAt } = useQuery(binanceHistoryQuery(coin, FORECAST_HISTORY_DAYS));
+  const result = data && forecastCoin(model, data, dataUpdatedAt);
+  return (
+    <tr>
+      <th scope="row"><Link to={`/coins/${coin.id}`}><img src={logoUrl(coin.id)} alt="" width="28" height="28" />{coin.name}</Link></th>
+      {result && "forecast" in result ? (
+        <>
+          <td className="number">{price(result.forecast.low)} to {price(result.forecast.high)}</td>
+          <td className="number wide">
+            {formatPercent((result.forecast.low / result.forecast.base - 1) * 100)} to {formatPercent((result.forecast.high / result.forecast.base - 1) * 100)}
+          </td>
+          <td>{result.forecast.risk}</td>
+        </>
+      ) : <td colSpan={3}>{result ? result.unavailable : error ? "Could not load the price history." : "Calculating…"}</td>}
+    </tr>
+  );
+}
+
+export default function ForecastPage() {
+  const { data, error, refetch } = useQuery(topCoinsQuery);
+  const { model, report, records, live } = useQuery(forecastDataQuery).data ?? bundledForecast;
+  const [selected, setSelected] = useState("btc-bitcoin");
+  const coins = data?.filter((c) => c.id in records) ?? [];
+  const nameOf = (id: string) => data?.find((c) => c.id === id)?.name ?? id;
+  const past = (records[selected] ?? []).map(([date, low, high, actual]) => (
+    { time: Date.parse(String(date)), low: Number(low), high: Number(high), actual: Number(actual) }
+  ));
+  const { later_dates: later, unseen_coins: unseen } = report;
+
+  return (
+    <>
+      <h1>7-day price ranges</h1>
+      <p>
+        A machine learning model estimates how far each price may move in a week. Each range is for the average price
+        on one day, 7 days after the last finished day; the price can leave it before then. It should be right 8 times
+        out of 10. It cannot tell whether a price will rise or fall, and this is not financial advice.
+      </p>
+
+      {error && !data && <ErrorMessage error={error} onRetry={() => void refetch()} />}
+      {!data && !error && <p role="status">Loading coins…</p>}
+      {data && (
+        <table className="coins">
+          <thead>
+            <tr>
+              <th scope="col">Coin</th><th scope="col" className="number">Likely range</th>
+              <th scope="col" className="number wide">Change</th><th scope="col">Expected movement</th>
+            </tr>
+          </thead>
+          <tbody>{coins.map((c) => <ForecastRow key={c.id} coin={c} model={model} />)}</tbody>
+        </table>
+      )}
+
+      {live && <><h2>Live results</h2><LiveRecord live={live} nameOf={nameOf} /></>}
+
+      <h2>Past forecasts</h2>
+      <p>
+        <label>Coin{" "}
+          <select value={selected} onChange={(e) => setSelected(e.target.value)}>
+            {Object.keys(records).map((id) => <option key={id} value={id}>{nameOf(id)}</option>)}
+          </select>
+        </label>
+      </p>
+      <TrackRecord name={nameOf(selected)} forecasts={past} />
+      <p className="muted">These come from a test: each forecast was made by a model trained only on earlier data.</p>
+
+      <h2>How good is it?</h2>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Test</th><th scope="col" className="number">Later dates</th><th scope="col" className="number">Coins it never saw</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Share of real prices inside the range (goal: 80%)</th><td className="number">{percent(later.inside)}</td><td className="number">{percent(unseen.inside)}</td></tr>
+            <tr>
+              <th scope="row">Error in the size of moves, against the simple guess</th>
+              <td className="number">{improvement(later.vol_error, later.simple_vol_error)}</td>
+              <td className="number">{improvement(unseen.vol_error, unseen.simple_vol_error)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Error of the range, against the simple guess</th>
+              <td className="number">{improvement(later.range_loss, later.simple_range_loss)}</td>
+              <td className="number">{improvement(unseen.range_loss, unseen.simple_range_loss)}</td>
+            </tr>
+            <tr><th scope="row">Coins in the test</th><td className="number">{later.coins}</td><td className="number">{unseen.coins}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The simple guess is that next week will be as restless as the last 30 days. The test covers {formatDay(Date.parse(later.from))} to{" "}
+        {formatDay(Date.parse(later.to))}. The model was last trained on data up to {formatDay(Date.parse(model.trained_to))}.
+      </p>
+      <p className="muted">
+        Trained on data from <a href="https://data.binance.vision">Binance Vision</a>. The model and the past forecasts
+        are available under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+      </p>
+    </>
+  );
+}

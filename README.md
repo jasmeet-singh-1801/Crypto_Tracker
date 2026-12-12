@@ -1,107 +1,194 @@
 # Crypto Tracker
 
-Crypto Tracker is a cryptocurrency price-tracking website built with React. It allows users to monitor the prices of various cryptocurrencies with accurate data and real-time updates.
+Live prices for the 100 largest cryptocurrencies, and a machine learning forecast of how far each price may move in
+the next 7 days. The site shows how often its forecasts were right, including the misses.
 
-## Table of Contents
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Folder Structure](#folder-structure)
-- [Dependencies](#dependencies)
-- [Screenshots](#screenshots)
+![Market page with market totals, the biggest movers and the coin table](docs/market.png)
 
+- **Forecasts that are checked**: on later dates the model had not seen, 80.6% of real prices fell inside its 80%
+  range. The server saves new forecasts every day and compares them with the real price a week later.
+- **Four pages**: market, coin details, comparison of up to four coins, and forecasts, in more than 100 currencies.
+- **No account or API key**: one command starts everything with Docker.
+- **Keeps working** when the main price service refuses requests, by switching to a second one.
 
-## Features
-- Real-time cryptocurrency price tracking.
-- User-friendly interface.
-- Responsive design for various devices.
+Built with React, TypeScript, Vite, TanStack Query and Recharts; Python, scikit-learn, pandas, FastAPI and SQLite;
+Docker and GitHub Actions.
 
-## Installation
-To run this project locally, follow these steps:
+## Run it
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/crypto-tracker.git
+Needs Docker with Compose.
 
-2. Navigate to the project directory:
-    cd crypto-tracker
+```bash
+docker compose up --build --detach
+```
 
-3. Install dependencies:
-    npm install
+Open http://localhost:8000. The first training starts at once and takes a few minutes; until then the site uses
+the model stored in this repository.
 
-4. Start the development server:
-    npm run start
+| | |
+| --- | --- |
+| See what the worker does | `docker compose logs -f worker` |
+| Stop | `docker compose down` |
+| Stop and delete all saved forecasts | `docker compose down --volumes` |
 
-## Usage
+Forecasts are saved only while the worker runs. Days when it is off are missing from the live results, because a
+forecast must be saved before its result is known.
 
-To use Crypto Tracker, follow these steps:
+## Pages
 
-1. **Homepage:** Upon opening the application, you'll land on the homepage, where you can explore the latest cryptocurrency prices.
+- **Market**: totals, biggest rises and falls, and a table with search, sorting, 7-day charts and a watchlist.
+- **Coin**: click any row. Details, forecast, price and volume from 24 hours to 1 year, and risk measures.
+- **Compare**: return, risk and correlation of up to four coins. The address holds the choice, so it can be shared.
+- **Forecast**: the ranges for 22 coins, a year of past forecasts, the test results and the live results.
 
-2. **More Coins:** Explore a wide range of cryptocurrencies to get detailed information about each.
+![Bitcoin page with details, forecast and price history](docs/coin.png)
+![Compare page with four coins over one year](docs/compare.png)
+![Past Bitcoin forecasts: ranges, hits and misses](docs/forecast.png)
 
-The application is designed to provide a seamless experience for tracking cryptocurrency prices and managing your portfolio.
+## How it works
 
-## Folder Structure
+```mermaid
+flowchart LR
+    Prices["CoinPaprika, or CoinLore"] --> Browser
+    Binance["Binance Vision"] --> Browser
+    Rates["Frankfurter"] --> Browser
+    Binance --> Worker
+    Worker -- "forecasts, results, models" --> DB[(SQLite)]
+    DB --> Web["Web server"]
+    Web -- "website and forecasts" --> Browser
+```
 
-The project follows a standard React folder structure:
+- The **worker** looks for work every hour. It downloads each finished day's prices, saves a forecast for each coin,
+  compares the forecasts from a week earlier with the real price, and trains a new model every 7 days.
+- The **web server** serves the website, the current model and the live results.
+- The **browser** gets prices directly from the price services, and calculates the current ranges from the model.
 
-- **`public/`:** Contains the public assets, including the `index.html` file.
+The website also works without the server, for example on GitHub Pages. It then uses the stored model and has no
+live results.
 
-- **`src/`:** Contains the source code for the React application.
+## Forecast
 
-  - **`components/`:** Holds React components used throughout the application.
+In a first test, predicting whether the price rises or falls the next day was no better than guessing (50.7%
+right, against 50.3%). How *much* a price moves can be predicted somewhat, so that is what the model does:
 
-  - **`App.js`:** The main component that orchestrates the application.
+1. A ridge regression predicts the daily volatility of the next 7 days from the volatility of the last 7, 30 and
+   90 days and the returns of the last 7 and 30 days.
+2. The range is the last finished day's average price × exp(*q* × volatility). *q* are the 10% and 90% quantiles
+   in the training data, so the range should be right 8 times out of 10.
 
-  - **`index.js`:** The entry point for rendering the React app.
+The range is for **one day's average price, 7 days later**. The price can leave it before then.
 
-- **`package.json`:** Specifies project dependencies, scripts, and metadata.
+Results from 2023-01-01 to 2026-12-04. Every quarter was forecast by a model trained only on earlier data. The
+simple guess is that the next week will be as volatile as the last 30 days.
 
-- **`README.md`:** Documentation file for users and developers.
+| | 16 training coins, later dates | 6 coins never trained on |
+| --- | --- | --- |
+| Real prices inside the range (goal: 80%) | 80.6% | 79.3% |
+| Error of the predicted volatility, against the simple guess | 9.4% lower | 10.5% lower |
+| Error of the range (quantile loss), against the simple guess | 2.4% lower | 3.1% lower |
+| Quarters in which the range was better | 13 of 16 | 15 of 16 |
 
-## Dependencies
+Limits:
 
-The project relies on the following main dependencies:
+- The gain in the range itself is small.
+- The coins were chosen from those that are large today. Coins that failed are missing, so results for small
+  coins can be worse.
+- Forecasts of neighbouring days and of different coins are related, so the number of independent tests is much
+  smaller than the number of forecasts.
+- There is no forecast for coins with less than 91 days of history, or with movements outside the training
+  data, such as stablecoins.
 
-- **React:** `v18.2.0` - A JavaScript library for building user interfaces.
+This is not financial advice.
 
-- **React Router DOM:** `v5.2.0` - A standard library for routing in React.
+### Training
 
-- **Bootstrap:** `v4.6.2` - A popular CSS framework for building responsive and mobile-first websites.
+The server's worker downloads all daily prices since 2020 and trains every 7 days (`RETRAIN_DAYS` in
+`compose.yaml`). A new model replaces the old one only if it beats the simple guess and its range holds 75% to 85%
+of the time. A week adds little to almost seven years of prices, so expect small changes: retraining keeps the
+model current, it does not make it much better.
 
-- **Material-UI Core:** `v4.12.4` - A React UI framework for designing modern user interfaces.
+To replace the stored model in `src/data/` by hand, under the same conditions:
 
-- **Material-UI Lab:** `v4.0.0-alpha.60` - Additional Material-UI components.
+```bash
+python -m ml.train
+```
 
-- **Axios:** `v1.6.2` - A promise-based HTTP client for making API requests.
+The website calculates forecasts in TypeScript. `ml/parity.json` is a fixed example that both test suites check,
+so the two versions cannot drift apart unnoticed.
 
-- **Chart.js:** `v3.5.1` - A JavaScript library for creating interactive charts.
+## Data
 
-- **React Chartjs 2:** `v3.0.4` - A React wrapper for Chart.js.
+| Source | Used for | Limits |
+| --- | --- | --- |
+| [CoinPaprika](https://docs.coinpaprika.com) | Coin list, details, market totals; history of coins that Binance does not trade | 60 requests an hour per visitor. Personal, non-commercial use |
+| [CoinLore](https://www.coinlore.com/cryptocurrency-data-api) | Coin list and market totals when CoinPaprika refuses | About one request a second |
+| [Binance Vision](https://data.binance.vision) | Price history and training data | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial |
+| [Frankfurter](https://frankfurter.dev) | Daily central bank exchange rates | None stated |
 
-- **React Alice Carousel:** `v2.5.1` - A React component for a responsive carousel.
+- The server does not pass on prices, because CoinPaprika's [terms](https://coinpaprika.com/terms-of-use/) do not
+  allow it. The browser keeps the last prices for an hour, so a reload normally needs no new request.
+- While CoinLore is in use, the page says so. Coin descriptions and record prices are then missing, and coins that
+  Binance does not trade have no history. The 7-day changes come from Binance, because most of CoinLore's had the
+  wrong sign in our check.
+- Symbols are not unique. Binance history is used only if its last price is within 5% of the coin's listed price.
+- Historical prices are averages of each day or hour, not closing prices. They are in US dollars and converted at
+  the latest exchange rate, so charts do not show past changes in the exchange rate.
 
-- **React HTML Parser:** `v2.0.2` - A utility for parsing HTML strings into React elements.
+## How risk is calculated
 
-- **web-vitals:** `v2.1.4` - A library for tracking web vital metrics.
+The measures use US dollar prices *p* (hourly for the 24-hour period, otherwise daily).
 
-- **React Scripts:** `v5.0.1` - Configuration and scripts for Create React App.
+- **Largest fall from a high**: the maximum of 1 − *pₜ* / (highest price up to *t*).
+- **Volatility**: the sample standard deviation of ln(*pₜ* / *pₜ₋₁*), times √(periods per year). A year has 365
+  days. Average prices are smoother than closing prices, so the result is lower: about 20% in our comparison.
+- **Correlation**: Pearson correlation of the daily values of ln(*pₜ* / *pₜ₋₁*).
 
-- **Testing Library Jest DOM:** `v5.17.0` - Utilities for testing DOM elements.
+## Development
 
-- **Testing Library React:** `v13.4.0` - Utilities for testing React components.
+Needs Node.js 20.19 or newer, and Python 3.12 for the model and server.
 
-- **Testing Library User Event:** `v13.5.0` - Utilities for simulating user events.
+```bash
+npm ci
+npm run dev            # http://localhost:5173
+```
 
-- **Buffer:** `v6.0.3` - A Node.js Buffer API polyfill.
+All checks must pass before a change is merged:
 
+```bash
+npm run lint
+npm run test:coverage
+npm run build          # type check, then static site in dist/
 
-## Screenshots
+pip install -r requirements-dev.txt
+ruff format --check ml server && ruff check ml server
+python -m pytest ml server
+```
 
-![Screenshot 1](./Screenshot/ss1.png)
-![Screenshot 2](./Screenshot/ss2.png)
-![Screenshot 3](./Screenshot/ss3.png)
-![Screenshot 4](./Screenshot/ss4.png)
+To develop with the server, run `uvicorn server.app:app` and `python -m server.worker`, then start the website with
+`VITE_API=/api npm run dev`.
 
+## Structure
 
+```
+src/api/         clients for the four data sources, response checks, caching
+src/lib/         forecast, risk, comparison, formatting, saved preferences and prices
+src/components/  table, charts and smaller parts
+src/pages/       one file per page
+src/data/        trained model, test results and past forecasts, written by ml/train.py
+ml/              training, evaluation and their tests
+server/          worker (daily forecasts, retraining), web server, SQLite storage and their tests
+docs/            screenshots
+```
+
+## Deployment
+
+On every push to `main`, GitHub Actions checks the website, the Python code and the Docker image, and publishes the
+static site to GitHub Pages. This needs **Settings > Pages > Source** set to **GitHub Actions** once.
+
+A second workflow trains a new model every month and offers it as a download. It never changes the repository.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The trained model and its data files in `src/data/` are not: they are
+derived from Binance data and are under CC BY-NC-SA 4.0, see [ml/LICENSE.md](ml/LICENSE.md). The data services
+allow non-commercial use only.

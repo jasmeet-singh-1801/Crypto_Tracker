@@ -1,0 +1,6 @@
+/** Daily data is stamped midnight UTC; local time would show the day before in the Americas. */
+const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
+const shortDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+export const formatDay = (time: number) => day.format(time);
+export const formatShortDay = (time: number) => shortDay.format(time);
