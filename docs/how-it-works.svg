@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="t" font-family="system-ui, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif">
+<title id="t">How data moves between the price services, the Docker server and the browser</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a3a9b5"/></marker></defs>
+<rect width="960" height="490" rx="12" fill="#15161a"/>
+<rect x="20" y="335" width="920" height="135" rx="10" fill="none" stroke="#5b6270" stroke-dasharray="6 5"/>
+<text x="480" y="458" text-anchor="middle" font-size="14" fill="#a3a9b5">Docker (optional: the website also works without it)</text>
+<rect x="40" y="30" width="220" height="64" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="150" y="59" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">CoinPaprika</text>
+<text x="150" y="80" text-anchor="middle" font-size="13" fill="#a3a9b5">or CoinLore as backup</text>
+<rect x="40" y="115" width="220" height="64" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="150" y="144" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">Frankfurter</text>
+<text x="150" y="165" text-anchor="middle" font-size="13" fill="#a3a9b5">central bank rates</text>
+<rect x="40" y="200" width="220" height="64" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="150" y="229" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">Binance Vision</text>
+<text x="150" y="250" text-anchor="middle" font-size="13" fill="#a3a9b5">price history</text>
+<rect x="700" y="30" width="220" height="234" rx="8" fill="#1e2028" stroke="#f0b90b" stroke-width="1.5"/>
+<text x="810" y="144" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">Browser</text>
+<text x="810" y="165" text-anchor="middle" font-size="13" fill="#a3a9b5">shows prices and forecasts</text>
+<rect x="40" y="355" width="220" height="70" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="150" y="387" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">Worker</text>
+<text x="150" y="408" text-anchor="middle" font-size="13" fill="#a3a9b5">forecasts daily, trains weekly</text>
+<rect x="370" y="355" width="220" height="70" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="480" y="387" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">SQLite</text>
+<text x="480" y="408" text-anchor="middle" font-size="13" fill="#a3a9b5">database</text>
+<rect x="700" y="355" width="220" height="70" rx="8" fill="#1e2028" stroke="#3a3f4b" stroke-width="1.5"/>
+<text x="810" y="387" text-anchor="middle" font-size="17" font-weight="600" fill="#f2f3f5">Web server</text>
+<text x="810" y="408" text-anchor="middle" font-size="13" fill="#a3a9b5">FastAPI</text>
+<path d="M260 62H698" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="480" y="52" text-anchor="middle" font-size="14" fill="#d5d8de">current prices</text>
+<path d="M260 147H698" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="480" y="137" text-anchor="middle" font-size="14" fill="#d5d8de">exchange rates</text>
+<path d="M260 232H698" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="480" y="222" text-anchor="middle" font-size="14" fill="#d5d8de">past prices</text>
+<path d="M150 264V353" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="162" y="312" text-anchor="start" font-size="14" fill="#d5d8de">daily prices</text>
+<path d="M260 390H368" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="314" y="380" text-anchor="middle" font-size="14" fill="#d5d8de">saves</text>
+<path d="M590 390H698" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="644" y="380" text-anchor="middle" font-size="14" fill="#d5d8de">reads</text>
+<path d="M810 355V266" fill="none" stroke="#a3a9b5" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="798" y="312" text-anchor="end" font-size="14" fill="#d5d8de">website, model, live results</text>
+</svg>

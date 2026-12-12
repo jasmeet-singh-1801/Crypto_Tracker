@@ -51,16 +51,7 @@ forecast must be saved before its result is known.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Prices["CoinPaprika, or CoinLore"] --> Browser
-    Binance["Binance Vision"] --> Browser
-    Rates["Frankfurter"] --> Browser
-    Binance --> Worker
-    Worker -- "forecasts, results, models" --> DB[(SQLite)]
-    DB --> Web["Web server"]
-    Web -- "website and forecasts" --> Browser
-```
+![Diagram: the browser gets prices directly from the price services. The worker saves forecasts in SQLite, and the web server sends them to the browser](docs/how-it-works.svg)
 
 - The **worker** looks for work every hour. It downloads each finished day's prices, saves a forecast for each coin,
   compares the forecasts from a week earlier with the real price, and trains a new model every 7 days.
