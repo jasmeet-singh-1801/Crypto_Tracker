@@ -1,4 +1,4 @@
-FROM node:24-slim AS website
+FROM node:25-slim AS website
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
