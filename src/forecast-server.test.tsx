@@ -42,6 +42,13 @@ it("shows the server's model and live results", async () => {
   expect(within(table).getByText("Outside")).toBeInTheDocument();
 });
 
+it("keeps the live results when the server's model is from an older version", async () => {
+  answer = () => Response.json({ model: {}, report: {}, records: {}, live });
+  await openForecast();
+  expect(await screen.findByText(/has saved 44 forecasts/)).toBeInTheDocument();
+  expect(screen.getByRole("table", { name: "Predicted and real movement", hidden: true })).toBeInTheDocument();
+});
+
 it("uses the bundled model while the server has none", async () => {
   answer = () => new Response("{}", { status: 404 });
   await openForecast();

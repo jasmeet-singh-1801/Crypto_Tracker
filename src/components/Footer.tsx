@@ -18,7 +18,8 @@ export function Footer() {
         <nav aria-labelledby="footer-pages">
           <h2 id="footer-pages">Pages</h2>
           <ul>
-            <li><Link to="/">Market</Link></li>
+            <li><Link to="/">Welcome</Link></li>
+            <li><Link to="/market">Market</Link></li>
             <li><Link to="/compare">Compare</Link></li>
             <li><Link to="/forecast">Forecast</Link></li>
           </ul>

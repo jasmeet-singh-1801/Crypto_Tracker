@@ -53,7 +53,7 @@ beforeEach(() => {
   });
 });
 
-const open = (path = "/") => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+const open = (path = "/market") => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 const rows = () => within(screen.getByRole("table")).getAllByRole("row").length - 1;
 const firstCoin = () => within(screen.getByRole("table")).getAllByRole("rowheader")[0]!;
 const paprikaRequests = () => requests.filter((u) => u.host === "api.coinpaprika.com").length;
@@ -232,4 +232,13 @@ it("has working page links in the footer, which open the page at its top", async
   await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("link", { name: "Compare" }));
   expect(await screen.findByRole("heading", { level: 1, name: "Compare coins" })).toBeInTheDocument();
   expect(scroll).toHaveBeenCalledExactlyOnceWith(0, 0);
+});
+
+it("welcomes visitors without asking any price service, and leads to the pages", async () => {
+  open("/");
+  expect(await screen.findByRole("heading", { level: 1, name: /How far could crypto prices move/ })).toBeInTheDocument();
+  expect(screen.getByText(/weekly test forecasts for Bitcoin/)).toHaveTextContent(/The last 52 .* 45 times .* 7 times/);
+  expect(requests.filter((u) => u.host !== "api.frankfurter.dev")).toHaveLength(0);
+  await userEvent.click(screen.getByRole("link", { name: "Open the market" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "Top 100 cryptocurrencies" })).toBeInTheDocument();
 });

@@ -15,7 +15,7 @@ export function Header() {
     <header className="site-header">
       <Link to="/" className="logo">Crypto Tracker</Link>
       <nav aria-label="Main">
-        <NavLink to="/" end>Market</NavLink>
+        <NavLink to="/market">Market</NavLink>
         <NavLink to="/compare">Compare</NavLink>
         <NavLink to="/forecast">Forecast</NavLink>
       </nav>

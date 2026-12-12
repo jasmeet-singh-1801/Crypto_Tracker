@@ -33,5 +33,7 @@ export async function fetchForecastData(signal?: AbortSignal): Promise<ForecastD
   if (!isRecord(raw) || !isRecord(raw.model) || !isRecord(raw.report) || !isRecord(raw.records)) {
     throw new ApiError("The server returned no usable forecast.");
   }
-  return raw as unknown as ForecastData;
+  const data = raw as unknown as ForecastData;
+  // A model from an older server version lacks values the pages need; its live record can still be shown.
+  return data.report.format === bundledReport.format ? data : { ...bundledForecast, live: data.live };
 }

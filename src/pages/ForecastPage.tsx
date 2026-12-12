@@ -7,9 +7,10 @@ import { bundledForecast, type ForecastData } from "../api/forecast";
 import { binanceHistoryQuery, forecastDataQuery, topCoinsQuery } from "../api/queries";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { LiveRecord } from "../components/LiveRecord";
+import { MovementChart } from "../components/MovementChart";
 import { TrackRecord } from "../components/TrackRecord";
 import { formatDay } from "../lib/dates";
-import { FORECAST_HISTORY_DAYS, forecastCoin } from "../lib/forecast";
+import { FORECAST_HISTORY_DAYS, forecastCoin, toPastForecasts } from "../lib/forecast";
 import { formatPercent } from "../lib/format";
 import { useMoney } from "../lib/money";
 import type { Coin } from "../types";
@@ -43,9 +44,7 @@ export default function ForecastPage() {
   const [selected, setSelected] = useState("btc-bitcoin");
   const coins = data?.filter((c) => c.id in records) ?? [];
   const nameOf = (id: string) => data?.find((c) => c.id === id)?.name ?? id;
-  const past = (records[selected] ?? []).map(([date, low, high, actual]) => (
-    { time: Date.parse(String(date)), low: Number(low), high: Number(high), actual: Number(actual) }
-  ));
+  const past = toPastForecasts(records[selected]);
   const { later_dates: later, unseen_coins: unseen } = report;
 
   return (
@@ -84,6 +83,17 @@ export default function ForecastPage() {
       <TrackRecord name={nameOf(selected)} forecasts={past} />
       <p className="muted">These come from a test: each forecast was made by a model trained only on earlier data.</p>
 
+      <h2>Does it know when prices will move more?</h2>
+      <p>
+        All {later.forecasts.toLocaleString("en-US")} test forecasts, sorted from the calmest to the wildest prediction. Each pair compares the
+        predicted daily movement with the real one in the next 7 days.
+      </p>
+      <MovementChart groups={later.groups} />
+      <p className="muted">
+        Higher predictions were followed by larger real moves. The real average is a little higher, because a few weeks move
+        far more than usual. The width of the ranges allows for that.
+      </p>
+
       <h2>How good is it?</h2>
       <div className="scroll">
         <table>
@@ -102,13 +112,22 @@ export default function ForecastPage() {
               <td className="number">{improvement(later.range_loss, later.simple_range_loss)}</td>
               <td className="number">{improvement(unseen.range_loss, unseen.simple_range_loss)}</td>
             </tr>
+            <tr>
+              <th scope="row">Correlation of predicted and real movement (simple guess)</th>
+              <td className="number">{later.correlation.toFixed(2)} ({later.simple_correlation.toFixed(2)})</td>
+              <td className="number">{unseen.correlation.toFixed(2)} ({unseen.simple_correlation.toFixed(2)})</td>
+            </tr>
+            <tr>
+              <th scope="row">The same within one coin, on average</th>
+              <td className="number">{later.coin_correlation.toFixed(2)}</td><td className="number">{unseen.coin_correlation.toFixed(2)}</td>
+            </tr>
             <tr><th scope="row">Coins in the test</th><td className="number">{later.coins}</td><td className="number">{unseen.coins}</td></tr>
           </tbody>
         </table>
       </div>
       <p>
         The simple guess is that next week will be as restless as the last 30 days. The test covers {formatDay(Date.parse(later.from))} to{" "}
-        {formatDay(Date.parse(later.to))}. The model was last trained on data up to {formatDay(Date.parse(model.trained_to))}.
+        {formatDay(Date.parse(later.to))}. A correlation of 1 would be a perfect match and 0 no relation. The model was last trained on data up to {formatDay(Date.parse(model.trained_to))}.
       </p>
       <p className="muted">
         Trained on data from <a href="https://data.binance.vision">Binance Vision</a>. The model and the past forecasts

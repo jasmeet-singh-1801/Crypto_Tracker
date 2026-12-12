@@ -7,6 +7,10 @@ updates:
     groups:
       minor:
         update-types: [minor, patch]
+    # Move to a new major version by hand: some need a newer Node.js, and typescript-eslint limits TypeScript.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directories: [/, /ml, /server]
     schedule:
@@ -15,6 +19,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Keep the versions that CI uses: Node.js 24 (long-term support) and Python 3.12.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

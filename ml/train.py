@@ -18,6 +18,9 @@ from ml.model import HORIZON, dataset, fit, fit_baseline, predict, range_loss
 OUT = Path(__file__).parent.parent / "src" / "data"
 TEST_START = pd.Timestamp("2023-01-01")
 TRACK_WEEKS = 52
+GROUPS = 5
+# Raise it when the website needs new values in the files: the website then ignores older models from the server.
+REPORT_FORMAT = 2
 
 # Binance symbol -> CoinPaprika id. The choice is made from today's large coins, so coins that failed are
 # missing and real-world results for small coins can be worse.
@@ -51,6 +54,16 @@ def walk_forward(train: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(parts)
 
 
+def movement_groups(result: pd.DataFrame) -> list[dict[str, float]]:
+    """Forecasts sorted by predicted volatility, in equal groups: the average predicted and real volatility."""
+    group = pd.qcut(result.vol, GROUPS, labels=False)
+    real = np.exp(result.future_log_vol)
+    return [
+        {"predicted": float(result.vol[group == g].mean()), "real": float(real[group == g].mean())}
+        for g in range(GROUPS)
+    ]
+
+
 def evaluate(result: pd.DataFrame) -> dict:
     actual = result.future_return
     loss = range_loss(actual, result.low, result.high)
@@ -65,6 +78,13 @@ def evaluate(result: pd.DataFrame) -> dict:
         "simple_inside": float(((actual >= result.simple_low) & (actual <= result.simple_high)).mean()),
         "vol_error": float((result.future_log_vol - np.log(result.vol)).abs().mean()),
         "simple_vol_error": float((result.future_log_vol - result.log_vol_30).abs().mean()),
+        "correlation": float(result.future_log_vol.corr(np.log(result.vol))),
+        "simple_correlation": float(result.future_log_vol.corr(result.log_vol_30)),
+        # Within each coin, which is harder: here it does not help that some coins always move more than others.
+        "coin_correlation": float(
+            np.mean([c.future_log_vol.corr(np.log(c.vol)) for _, c in result.groupby("coin")])
+        ),
+        "groups": movement_groups(result),
         "range_loss": float(loss.mean()),
         "simple_range_loss": float(simple_loss.mean()),
         "quarters": int(len(better)),
@@ -105,9 +125,13 @@ def train(now: datetime) -> dict[str, dict]:
 
     seen, unseen = load(TRAIN_COINS), load(UNSEEN_COINS)
     seen_result, unseen_result = walk_forward(seen, seen), walk_forward(seen, unseen)
-    report = {"later_dates": evaluate(seen_result), "unseen_coins": evaluate(unseen_result)}
+    report = {
+        "format": REPORT_FORMAT,
+        "later_dates": evaluate(seen_result),
+        "unseen_coins": evaluate(unseen_result),
+    }
 
-    failed = [f"{name}: {p}" for name, scores in report.items() for p in problems(scores)]
+    failed = [f"{name}: {p}" for name in ("later_dates", "unseen_coins") for p in problems(report[name])]
     if failed:
         raise ModelRejected("; ".join(failed))
 

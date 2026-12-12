@@ -72,7 +72,7 @@ export default function CoinPage() {
 
   return (
     <>
-      <p><Link to="/">All coins</Link></p>
+      <p><Link to="/market">All coins</Link></p>
       {error && !coin && <ErrorMessage error={error} onRetry={() => void refetch()} />}
       {!coin && !error && <p role="status">Loading coin…</p>}
       {coin && (

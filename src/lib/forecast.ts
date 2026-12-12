@@ -77,3 +77,18 @@ export function forecastCoin(model: ForecastModel, history: PricePoint[], now: n
     },
   };
 }
+
+/** One past forecast, in percent change over the 7 days after `time`. */
+export interface PastForecast {
+  time: number;
+  low: number;
+  high: number;
+  actual: number;
+}
+
+export const isInside = (f: PastForecast) => f.actual >= f.low && f.actual <= f.high;
+
+/** Rows of track-record.json: date, low, high and real change. */
+export const toPastForecasts = (rows: (string | number)[][] = []): PastForecast[] => rows.map(([date, low, high, actual]) => (
+  { time: Date.parse(String(date)), low: Number(low), high: Number(high), actual: Number(actual) }
+));

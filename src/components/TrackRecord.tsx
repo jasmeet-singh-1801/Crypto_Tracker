@@ -1,18 +1,9 @@
 import { Bar, CartesianGrid, ComposedChart, ReferenceLine, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 
 import { formatDay, formatShortDay } from "../lib/dates";
+import { isInside, type PastForecast } from "../lib/forecast";
 import { formatPercent } from "../lib/format";
 import { GRID, tick, tooltipStyle } from "./chartTheme";
-
-/** One past forecast, in percent change over the 7 days after `time`. */
-export interface PastForecast {
-  time: number;
-  low: number;
-  high: number;
-  actual: number;
-}
-
-const isInside = (f: PastForecast) => f.actual >= f.low && f.actual <= f.high;
 
 export function TrackRecord({ name, forecasts }: { name: string; forecasts: PastForecast[] }) {
   const inside = forecasts.filter(isInside).length;

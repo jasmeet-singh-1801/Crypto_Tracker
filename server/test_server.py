@@ -7,13 +7,13 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from ml.train import ModelRejected
+from ml.train import REPORT_FORMAT, ModelRejected
 from server import worker
 from server.app import app
 from server.store import connect
 
 MODEL = json.loads((Path(__file__).parents[1] / "ml/parity.json").read_text())["model"]
-FILES = {"model": MODEL | {"vol_30_limits": [0.001, 0.5]}, "report": {}, "track-record": {}}
+FILES = {"model": MODEL | {"vol_30_limits": [0.001, 0.5]}, "report": {"format": REPORT_FORMAT}, "track-record": {}}
 START = datetime(2026, 1, 1, 0, 30, tzinfo=UTC)
 DAY_MS = 86_400_000
 
@@ -72,6 +72,17 @@ def test_retrains_weekly_and_keeps_the_old_model_when_the_new_one_is_rejected(mo
     assert [r["rejected"] for r in rows("SELECT * FROM models")] == [None, "too many misses"]
     assert rows("SELECT model_id FROM forecasts ORDER BY day")[-1]["model_id"] == 1
     assert TestClient(app).get("/api/forecast").status_code == 200
+
+
+def test_replaces_a_model_from_an_older_version_after_a_day(monkeypatch):
+    monkeypatch.setattr(worker, "train", lambda now: FILES | {"report": {}})
+    worker.run_once(START)
+    monkeypatch.setattr(worker, "train", lambda now: FILES)
+    worker.run_once(START + timedelta(hours=23))
+    assert len(rows("SELECT * FROM models")) == 1
+    worker.run_once(START + timedelta(hours=24))
+    worker.run_once(START + timedelta(hours=48))
+    assert len(rows("SELECT * FROM models")) == 2
 
 
 def test_a_failed_download_does_not_stop_other_coins_and_is_tried_again(monkeypatch):

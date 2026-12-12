@@ -1,13 +1,15 @@
 # Crypto Tracker
 
+**[Open the website](https://jasmeet-singh-1801.github.io/Crypto_Tracker/)**
+
 Live prices for the 100 largest cryptocurrencies, and a machine learning forecast of how far each price may move in
 the next 7 days. The site shows how often its forecasts were right, including the misses.
 
-![Market page with market totals, the biggest movers and the coin table](docs/market.png)
+![Welcome page with a year of past Bitcoin forecasts, hits and misses](docs/welcome.png)
 
 - **Forecasts that are checked**: on later dates the model had not seen, 80.6% of real prices fell inside its 80%
   range. The server saves new forecasts every day and compares them with the real price a week later.
-- **Four pages**: market, coin details, comparison of up to four coins, and forecasts, in more than 100 currencies.
+- **Prices and comparisons**: market, coin details and a comparison of up to four coins, in more than 100 currencies.
 - **No account or API key**: one command starts everything with Docker.
 - **Keeps working** when the main price service refuses requests, by switching to a second one.
 
@@ -36,14 +38,16 @@ forecast must be saved before its result is known.
 
 ## Pages
 
+- **Welcome**: what the site does, with a year of real test forecasts.
 - **Market**: totals, biggest rises and falls, and a table with search, sorting, 7-day charts and a watchlist.
 - **Coin**: click any row. Details, forecast, price and volume from 24 hours to 1 year, and risk measures.
 - **Compare**: return, risk and correlation of up to four coins. The address holds the choice, so it can be shared.
 - **Forecast**: the ranges for 22 coins, a year of past forecasts, the test results and the live results.
 
+![Market page with market totals, the biggest movers and the coin table](docs/market.png)
 ![Bitcoin page with details, forecast and price history](docs/coin.png)
 ![Compare page with four coins over one year](docs/compare.png)
-![Past Bitcoin forecasts: ranges, hits and misses](docs/forecast.png)
+![Forecast page: predicted against real movement, and the test results](docs/forecast.png)
 
 ## How it works
 
@@ -87,6 +91,24 @@ simple guess is that the next week will be as volatile as the last 30 days.
 | Error of the predicted volatility, against the simple guess | 9.4% lower | 10.5% lower |
 | Error of the range (quantile loss), against the simple guess | 2.4% lower | 3.1% lower |
 | Quarters in which the range was better | 13 of 16 | 15 of 16 |
+| Correlation of predicted and real volatility (simple guess) | 0.57 (0.55) | 0.50 (0.48) |
+| The same within one coin, on average | 0.37 | 0.42 |
+
+### Would a more complex model be better?
+
+`python -m ml.compare` tests other inputs and methods on 2023 to 2025. The table shows how much lower the error is
+than with the simple guess.
+
+| Model | Volatility: training coins / new coins | Range: training coins / new coins |
+| --- | --- | --- |
+| **Ridge regression (used)** | 10.0% / 11.1% | **2.3% / 3.3%** |
+| Ridge + daily high and low | 11.0% / 12.7% | 1.8% / 3.1% |
+| Ridge + high and low + Bitcoin's volatility | 10.8% / 12.5% | 1.7% / 2.9% |
+| Gradient boosting | 7.7% / 9.6% | 1.6% / 2.4% |
+| Gradient boosting + high and low | 9.7% / 12.4% | 1.4% / 2.7% |
+
+Daily highs and lows improve the predicted volatility a little, but none of these gives a better range, so the
+simplest model stays.
 
 Limits:
 

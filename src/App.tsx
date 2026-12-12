@@ -8,7 +8,8 @@ import { Header } from "./components/Header";
 import { PreferencesProvider } from "./lib/preferences";
 import { MarketPage } from "./pages/MarketPage";
 
-// These pages use the chart library, which is large, so they load only when opened.
+// Loaded only when opened: most of these pages need the chart library or the model, which are large.
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 const CoinPage = lazy(() => import("./pages/CoinPage"));
 const ComparePage = lazy(() => import("./pages/ComparePage"));
 const ForecastPage = lazy(() => import("./pages/ForecastPage"));
@@ -42,11 +43,12 @@ export function App() {
         <main>
           <Suspense fallback={<p role="status">Loading…</p>}>
             <Routes>
-              <Route path="/" element={<MarketPage />} />
+              <Route path="/" element={<WelcomePage />} />
+              <Route path="/market" element={<MarketPage />} />
               <Route path="/coins/:id" element={<CoinPage />} />
               <Route path="/compare" element={<ComparePage />} />
               <Route path="/forecast" element={<ForecastPage />} />
-              <Route path="*" element={<p>This page does not exist. <Link to="/">See all coins</Link></p>} />
+              <Route path="*" element={<p>This page does not exist. <Link to="/market">See all coins</Link></p>} />
             </Routes>
           </Suspense>
         </main>

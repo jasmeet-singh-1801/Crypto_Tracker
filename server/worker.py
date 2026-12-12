@@ -16,7 +16,7 @@ import pandas as pd
 
 from ml.data import daily_prices, fetch_klines
 from ml.model import HORIZON, features, predict
-from ml.train import TRAIN_COINS, UNSEEN_COINS, ModelRejected, train
+from ml.train import REPORT_FORMAT, TRAIN_COINS, UNSEEN_COINS, ModelRejected, train
 from server.store import connect, current_model
 
 log = logging.getLogger("worker")
@@ -28,7 +28,12 @@ PAUSE_SECONDS = 3600
 def retrain_if_due(now: datetime) -> None:
     with connect() as db:
         last = db.execute("SELECT max(created_at) FROM models").fetchone()[0]
-    if last and now - datetime.fromisoformat(last) < timedelta(days=RETRAIN_DAYS):
+        current = current_model(db)
+    # After an update of this program the website may need values that the old model's report does not have.
+    outdated = current is not None and current[1]["report"].get("format") != REPORT_FORMAT
+    if last and now - datetime.fromisoformat(last) < timedelta(
+        days=min(1, RETRAIN_DAYS) if outdated else RETRAIN_DAYS
+    ):
         return
     log.info("Training a new model")
     try:

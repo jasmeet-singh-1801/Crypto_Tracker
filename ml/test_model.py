@@ -12,7 +12,7 @@ import pytest
 from ml import data
 from ml.data import daily_prices
 from ml.model import FEATURES, HORIZON, dataset, features, fit, predict, range_loss
-from ml.train import problems, track_record, walk_forward
+from ml.train import movement_groups, problems, track_record, walk_forward
 
 PARITY = json.loads((Path(__file__).parent / "parity.json").read_text())
 
@@ -88,6 +88,14 @@ def test_downloads_again_after_the_utc_day_ends(tmp_path, monkeypatch):
     yesterday = time.time() - 86_400
     os.utime(path, (yesterday, yesterday))
     assert data.fetch_klines("BTC") == [["new"]]
+
+
+def test_movement_groups_compare_predicted_with_real_moves():
+    vol = np.linspace(0.01, 0.1, 100)
+    groups = movement_groups(pd.DataFrame({"vol": vol, "future_log_vol": np.log(vol * 2)}))
+    assert len(groups) == 5
+    assert groups[0]["predicted"] < groups[-1]["predicted"]
+    assert all(g["real"] == pytest.approx(2 * g["predicted"]) for g in groups)
 
 
 def test_publishing_rules():

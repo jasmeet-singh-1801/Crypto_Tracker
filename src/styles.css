@@ -97,6 +97,31 @@ th:has(.swatch) { white-space: nowrap; }
 summary { cursor: pointer; margin: 0.5rem 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+.short-chart { height: 15rem; }
+.hero { padding: 2.5rem 0 1.5rem; max-width: 44rem; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; text-wrap: balance; }
+.hero p { font-size: 1.15rem; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
+.button { border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 1.1rem; font-size: 1rem; color: var(--text); text-decoration: none; }
+.button:hover { border-color: var(--gold); }
+.button.primary { background: var(--gold); border-color: var(--gold); color: #14161a; font-weight: 600; }
+.record { margin: 1rem 0 2.5rem; }
+.record figcaption { color: var(--muted); margin-top: 0.75rem; }
+.record strong { color: var(--text); }
+.record-strip { display: block; width: 100%; height: auto; }
+.record-strip .zero { stroke: var(--line); }
+.record-strip .range { fill: #3d5572; }
+.record-strip .hit { fill: var(--text); }
+.record-strip .miss { fill: var(--down); }
+.cards { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.cards li { position: relative; }
+.cards li:hover { border-color: var(--gold); }
+.cards h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+.cards p { margin: 0; color: var(--muted); }
+/* The link covers the whole card. */
+.cards a { text-decoration: none; }
+.cards a::after { content: ""; position: absolute; inset: 0; }
+
 @media (max-width: 40rem) {
   .wide { display: none; }
   .footer-columns { grid-template-columns: 1fr 1fr; }
