@@ -10,7 +10,7 @@ COPY ml/parity.json ml/
 ENV VITE_API=/api
 RUN npm run build
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 WORKDIR /app
 COPY ml/requirements.txt ml/
 COPY server/requirements.txt server/
