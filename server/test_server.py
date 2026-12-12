@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 from ml.train import REPORT_FORMAT, ModelRejected
 from server import worker
 from server.app import app
+from server.backup import KEEP, backups
 from server.store import connect
 
 MODEL = json.loads((Path(__file__).parents[1] / "ml/parity.json").read_text())["model"]
@@ -22,6 +24,7 @@ DAY_MS = 86_400_000
 def setup(tmp_path, monkeypatch):
     """An empty database, one coin with a steady pattern of moves, and training that takes no time."""
     monkeypatch.setenv("DATABASE", str(tmp_path / "test.db"))
+    monkeypatch.setenv("BACKUP_DIR", str(tmp_path / "backups"))
     monkeypatch.setattr(worker, "COINS", {"BTC": "btc-bitcoin"})
     monkeypatch.setattr(worker, "train", lambda now: FILES)
     first = int(datetime(2025, 8, 1, tzinfo=UTC).timestamp() * 1000)
@@ -118,3 +121,58 @@ def test_says_when_no_model_exists_yet():
     client = TestClient(app)
     assert client.get("/api/forecast").status_code == 404
     assert client.get("/api/health").json() == {"last_training": None, "last_forecast": None}
+
+
+def test_status_shows_trainings_waiting_forecasts_and_the_last_round(monkeypatch):
+    client = TestClient(app)
+    assert client.get("/api/status").json() == {
+        "last_round": None, "current_model": None, "trainings": [],
+        "waiting": 0, "next_result": None, "last_backup": None,
+    }  # fmt: skip
+
+    worker.run_once(START)
+
+    def reject(now):
+        raise ModelRejected("too many misses")
+
+    monkeypatch.setattr(worker, "train", reject)
+    worker.run_once(START + timedelta(days=7))
+    status = client.get("/api/status").json()
+    assert status["current_model"] == 1
+    assert [(t["id"], t["rejected"], t["forecasts"]) for t in status["trainings"]] == [
+        (2, "too many misses", 0), (1, None, 2),
+    ]  # fmt: skip
+    assert (status["waiting"], status["next_result"], status["last_backup"]) == (1, "2026-01-14", "2026-01-08")
+    assert datetime.fromisoformat(status["last_round"]["next_training"]) == START + timedelta(days=14)
+    assert status["last_round"]["problems"] == []
+
+
+def test_reports_problems_and_continues(monkeypatch, tmp_path):
+    def fail(now):
+        raise TimeoutError
+
+    (tmp_path / "file").touch()
+    monkeypatch.setenv("BACKUP_DIR", str(tmp_path / "file"))
+    worker.run_once(START)
+    assert len(rows("SELECT * FROM forecasts")) == 1
+    monkeypatch.setattr(worker, "train", fail)
+    worker.run_once(START + timedelta(days=7))
+    problems = TestClient(app).get("/api/status").json()["last_round"]["problems"]
+    assert problems == ["Training failed", "Backup failed"]
+    assert len(rows("SELECT * FROM forecasts")) == 2
+
+
+def test_makes_one_complete_backup_a_day_and_removes_only_old_ones(tmp_path):
+    folder = tmp_path / "backups"
+    folder.mkdir()
+    (folder / "crypto-mine.db").touch()
+    for day in range(KEEP + 2):
+        worker.run_once(START + timedelta(days=day))
+        worker.run_once(START + timedelta(days=day, hours=1))
+    copies = backups()
+    assert [c.name for c in (copies[0], copies[-1])] == ["crypto-2026-01-03.db", "crypto-2026-02-01.db"]
+    assert len(copies) == KEEP
+    assert (folder / "crypto-mine.db").exists() and not list(folder.glob("*.part"))
+    copy = sqlite3.connect(copies[-1])
+    assert copy.execute("SELECT count(*) FROM forecasts").fetchone()[0] == KEEP + 2
+    copy.close()

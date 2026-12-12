@@ -4,7 +4,7 @@ services:
     image: crypto-tracker
     # Only this computer can open it. Remove 127.0.0.1 to allow others.
     ports: ["127.0.0.1:8000:8000"]
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "./backups:/backups:ro"]
     init: true
     restart: unless-stopped
     healthcheck:
@@ -13,14 +13,14 @@ services:
       start_period: 20s
       start_interval: 1s
 
-  # Downloads new prices every day, saves forecasts and retrains.
+  # Downloads new prices every day, saves forecasts, retrains, and copies the database to ./backups.
   worker:
     build: .
     image: crypto-tracker
     command: ["python", "-m", "server.worker"]
     environment:
       RETRAIN_DAYS: "7"
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "./backups:/backups"]
     init: true
     restart: unless-stopped
 

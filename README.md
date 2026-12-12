@@ -36,13 +36,30 @@ the model stored in this repository.
 Forecasts are saved only while the worker runs. Days when it is off are missing from the live results, because a
 forecast must be saved before its result is known.
 
+### Where the models and forecasts are stored
+
+The worker keeps every model and forecast in an SQLite database in the Docker volume `data`. **Forecast > Model
+status** on the website shows the model in use, past trainings, the next training and any problems.
+
+Once a day the worker also copies the database to `backups/` in this folder and keeps the last 30 copies. They are not
+part of the repository. On Linux the folder must belong to user ID 1000, the user inside the container. To go back
+to a copy, with its date in the third command:
+
+```bash
+docker compose stop
+docker compose run --rm worker sh -c 'rm -f /data/crypto.db-wal /data/crypto.db-shm'
+docker compose run --rm worker cp /backups/crypto-2026-12-12.db /data/crypto.db
+docker compose start
+```
+
 ## Pages
 
 - **Welcome**: what the site does, with a year of real test forecasts.
 - **Market**: totals, biggest rises and falls, and a table with search, sorting, 7-day charts and a watchlist.
 - **Coin**: click any row. Details, forecast, price and volume from 24 hours to 1 year, and risk measures.
 - **Compare**: return, risk and correlation of up to four coins. The address holds the choice, so it can be shared.
-- **Forecast**: the ranges for 22 coins, a year of past forecasts, the test results and the live results.
+- **Forecast**: the ranges for 22 coins, a year of past forecasts, the test results, the live
+  results, and the status of the worker and its models.
 
 ![Market page with market totals, the biggest movers and the coin table](docs/market.png)
 ![Bitcoin page with details, forecast and price history](docs/coin.png)
@@ -55,7 +72,7 @@ forecast must be saved before its result is known.
 
 - The **worker** looks for work every hour. It downloads each finished day's prices, saves a forecast for each coin,
   compares the forecasts from a week earlier with the real price, and trains a new model every 7 days.
-- The **web server** serves the website, the current model and the live results.
+- The **web server** serves the website, the current model, the live results and the worker's status.
 - The **browser** gets prices directly from the price services, and calculates the current ranges from the model.
 
 The website also works without the server, for example on GitHub Pages. It then uses the stored model and has no
@@ -189,7 +206,7 @@ src/components/  table, charts and smaller parts
 src/pages/       one file per page
 src/data/        trained model, test results and past forecasts, written by ml/train.py
 ml/              training, evaluation and their tests
-server/          worker (daily forecasts, retraining), web server, SQLite storage and their tests
+server/          worker (daily forecasts, retraining), web server, SQLite storage, backups and their tests
 docs/            screenshots
 ```
 

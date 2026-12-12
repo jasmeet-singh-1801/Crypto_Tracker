@@ -37,3 +37,20 @@ export async function fetchForecastData(signal?: AbortSignal): Promise<ForecastD
   // A model from an older server version lacks values the pages need; its live record can still be shown.
   return data.report.format === bundledReport.format ? data : { ...bundledForecast, live: data.live };
 }
+
+export interface ServerStatus {
+  /** What the worker did most recently; null until its first round is finished. Times are ISO dates in UTC. */
+  last_round: { finished_at: string; next_training: string; problems: string[] } | null;
+  current_model: number | null;
+  /** The latest 10, newest first. `rejected` holds the reasons. */
+  trainings: { id: number; created_at: string; rejected: string | null; trained_to: string | null; inside: number | null; forecasts: number }[];
+  waiting: number;
+  next_result: string | null;
+  last_backup: string | null;
+}
+
+export async function fetchServerStatus(signal?: AbortSignal): Promise<ServerStatus> {
+  const raw = await getJson(`${API}/status`, signal);
+  if (!isRecord(raw) || !Array.isArray(raw.trainings)) throw new ApiError("The server returned no usable status.");
+  return raw as unknown as ServerStatus;
+}

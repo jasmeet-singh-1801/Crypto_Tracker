@@ -5,7 +5,7 @@ import type { Coin, History, MarketSummary } from "../types";
 import { addWeeklyChanges, fetchBinanceHistory } from "./binance";
 import { fetchCoinLoreCoins, fetchCoinLoreSummary } from "./coinlore";
 import { fetchCoin, fetchCoinInfo, fetchMarketSummary, fetchPaprikaHistory, fetchTopCoins } from "./coinpaprika";
-import { API, fetchForecastData } from "./forecast";
+import { API, fetchForecastData, fetchServerStatus } from "./forecast";
 import { ApiError, isNumber, isRecord } from "./http";
 import { fetchRates } from "./rates";
 
@@ -86,6 +86,13 @@ export const forecastDataQuery = queryOptions({
   queryFn: ({ signal }) => fetchForecastData(signal),
   enabled: API !== undefined,
   staleTime: 60 * MINUTE,
+});
+
+export const serverStatusQuery = queryOptions({
+  queryKey: ["status"],
+  queryFn: ({ signal }) => fetchServerStatus(signal),
+  enabled: API !== undefined,
+  refetchInterval: MINUTE,
 });
 
 export const ratesQuery = queryOptions({

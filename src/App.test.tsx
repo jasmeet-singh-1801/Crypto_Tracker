@@ -141,6 +141,7 @@ it("forecasts a coin, and says why when it cannot", async () => {
 
 it("lists forecasts with their test results and past record", async () => {
   open("/forecast");
+  expect(await screen.findByText(/This copy of the website has no server/)).toBeInTheDocument();
   expect(await screen.findByRole("heading", { name: "7-day price ranges" })).toBeInTheDocument();
   expect(await screen.findByText(/^(Low|Medium|High)$/)).toBeInTheDocument();
   expect(screen.getByText(/the range held in/)).toHaveTextContent(/Bitcoin.*of 52 weeks/);

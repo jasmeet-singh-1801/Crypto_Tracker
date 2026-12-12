@@ -18,6 +18,8 @@ NOTES*.md
 *.bundle
 *.bak
 /data/
+/backups/*
+!/backups/.gitkeep
 
 # Personal settings of editors and tools
 .vscode/

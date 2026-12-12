@@ -4,3 +4,7 @@ const shortDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "shor
 
 export const formatDay = (time: number) => day.format(time);
 export const formatShortDay = (time: number) => shortDay.format(time);
+
+/** A moment in the visitor's own time zone. */
+const moment = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
+export const formatMoment = (time: number) => moment.format(time);

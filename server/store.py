@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS forecasts (
     actual REAL,               -- average price on target_day, once known
     PRIMARY KEY (coin, day)
 );
+CREATE TABLE IF NOT EXISTS last_round (  -- one row: what the worker did most recently
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    finished_at TEXT NOT NULL,
+    next_training TEXT NOT NULL,
+    problems TEXT NOT NULL               -- JSON list; empty when everything worked
+);
 """
 
 

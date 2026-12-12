@@ -21,6 +21,6 @@ COPY --from=website /app/dist dist
 # A new volume takes over the owner of this folder, so the user without root rights can write to it.
 RUN useradd --create-home app && mkdir /data && chown app /data
 USER app
-ENV DATABASE=/data/crypto.db ML_CACHE=/data/cache PYTHONUNBUFFERED=1
+ENV DATABASE=/data/crypto.db BACKUP_DIR=/backups ML_CACHE=/data/cache PYTHONUNBUFFERED=1
 EXPOSE 8000
 CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]

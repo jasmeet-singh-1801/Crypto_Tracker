@@ -7,6 +7,7 @@ import { bundledForecast, type ForecastData } from "../api/forecast";
 import { binanceHistoryQuery, forecastDataQuery, topCoinsQuery } from "../api/queries";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { LiveRecord } from "../components/LiveRecord";
+import { ModelStatus } from "../components/ModelStatus";
 import { MovementChart } from "../components/MovementChart";
 import { TrackRecord } from "../components/TrackRecord";
 import { formatDay } from "../lib/dates";
@@ -71,6 +72,9 @@ export default function ForecastPage() {
       )}
 
       {live && <><h2>Live results</h2><LiveRecord live={live} nameOf={nameOf} /></>}
+
+      <h2>Model status</h2>
+      <ModelStatus trainedTo={model.trained_to} />
 
       <h2>Past forecasts</h2>
       <p>

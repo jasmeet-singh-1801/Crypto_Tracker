@@ -4,12 +4,14 @@ Prices are not served here. CoinPaprika does not allow passing its data on, so b
 themselves.
 """
 
+import json
 import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
+from server.backup import last_backup
 from server.store import connect, current_model
 
 app = FastAPI(title="Crypto Tracker", description="7-day price ranges and how they turned out.")
@@ -45,6 +47,30 @@ def forecast() -> dict:
         "report": files["report"],
         "records": files["track-record"],
         "live": {**dict(totals), "recent": [dict(row) for row in recent]},
+    }
+
+
+@app.get("/api/status")
+def status() -> dict:
+    """What the worker has done: its last round, the latest trainings, and the forecasts without a result."""
+    with connect() as db:
+        current = current_model(db)
+        trainings = db.execute(
+            "SELECT id, created_at, rejected, json_extract(files, '$.model.trained_to') AS trained_to, "
+            "json_extract(files, '$.report.later_dates.inside') AS inside, "
+            "(SELECT count(*) FROM forecasts WHERE model_id = models.id) AS forecasts "
+            "FROM models ORDER BY id DESC LIMIT 10"
+        ).fetchall()
+        waiting = db.execute(
+            "SELECT count(*) AS waiting, min(target_day) AS next_result FROM forecasts WHERE actual IS NULL"
+        ).fetchone()
+        last = db.execute("SELECT finished_at, next_training, problems FROM last_round").fetchone()
+    return {
+        "last_round": last and {**dict(last), "problems": json.loads(last["problems"])},
+        "current_model": current and current[0],
+        "trainings": [dict(row) for row in trainings],
+        **dict(waiting),
+        "last_backup": last_backup(),
     }
 
 
