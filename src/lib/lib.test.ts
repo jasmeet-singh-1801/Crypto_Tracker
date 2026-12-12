@@ -110,7 +110,7 @@ describe("coin lists", () => {
 describe("loadPreferences", () => {
   it.each(["not json", "null", '{"currency":"<b>","watchlist":5}'])("falls back to defaults for %s", (stored) => {
     localStorage.setItem("crypto-tracker", stored);
-    expect(loadPreferences()).toEqual({ currency: "INR", watchlist: [] });
+    expect(loadPreferences()).toEqual({ currency: "EUR", watchlist: [] });
   });
 });
 

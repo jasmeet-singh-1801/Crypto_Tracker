@@ -60,17 +60,23 @@ export async function fetchCoin(id: string, signal?: AbortSignal): Promise<Coin>
   return coin;
 }
 
-const LINK_LABELS = { website: "Website", source_code: "Source code", explorer: "Block explorer", reddit: "Reddit" };
+const LINKS = [
+  { key: "website", kind: "website", label: "Website" },
+  { key: "source_code", kind: "code", label: "Source code" },
+  { key: "explorer", kind: "explorer", label: "Block explorer" },
+  { key: "reddit", kind: "reddit", label: "Reddit" },
+] as const;
 
 export async function fetchCoinInfo(id: string, signal?: AbortSignal): Promise<CoinInfo> {
   const raw = await getJson(`${BASE}/coins/${encodeURIComponent(id)}`, signal);
   if (!isRecord(raw)) return { description: "", links: [] };
   const groups = isRecord(raw.links) ? raw.links : {};
-  const links = Object.entries(LINK_LABELS).flatMap(([key, label]) => {
+  const links = LINKS.flatMap(({ key, kind, label }): CoinInfo["links"] => {
     const group = groups[key];
     const url: unknown = Array.isArray(group) ? group[0] : undefined;
     // Only web addresses: a "javascript:" link from the service must never reach the page.
-    return typeof url === "string" && /^https?:\/\//.test(url) ? [{ label, url }] : [];
+    if (typeof url !== "string" || !/^https?:\/\//.test(url)) return [];
+    return [{ kind: /^https?:\/\/(www\.)?github\.com\//.test(url) ? "github" : kind, label, url }];
   });
   return { description: typeof raw.description === "string" ? raw.description : "", links };
 }

@@ -1,3 +1,5 @@
+import type { LinkKind } from "./components/LinkIcon";
+
 /** All amounts are in US dollars; they are converted only for display. */
 export interface Coin {
   id: string;
@@ -34,7 +36,7 @@ export interface History {
 
 export interface CoinInfo {
   description: string;
-  links: { label: string; url: string }[];
+  links: { kind: LinkKind; label: string; url: string }[];
 }
 
 export interface MarketSummary {

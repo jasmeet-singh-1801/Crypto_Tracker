@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { bundledForecast } from "../api/forecast";
 import { forecastDataQuery } from "../api/queries";
+import { LinkIcon } from "../components/LinkIcon";
 import { RecordStrip } from "../components/RecordStrip";
 import { isInside, toPastForecasts } from "../lib/forecast";
 import { formatShare } from "../lib/format";
@@ -10,20 +11,23 @@ import { formatShare } from "../lib/format";
 const PAGES = [
   {
     to: "/market",
+    icon: "market",
     name: "Market",
     text: "Prices, market value and 7-day charts for the 100 largest coins. Star the ones you follow.",
   },
   {
     to: "/compare",
+    icon: "compare",
     name: "Compare",
     text: "Put up to four coins on one chart and see their return, risk and how closely they move together.",
   },
   {
     to: "/forecast",
+    icon: "forecast",
     name: "Forecast",
     text: "The likely 7-day range for each coin, with the test results and a year of past hits and misses.",
   },
-];
+] as const;
 
 export default function WelcomePage() {
   const { report, records } = useQuery(forecastDataQuery).data ?? bundledForecast;
@@ -40,10 +44,12 @@ export default function WelcomePage() {
           its past ranges were right.
         </p>
         <p className="actions">
-          <Link to="/forecast" className="button primary">
+          <Link to="/forecast" className="button primary with-icon">
+            <LinkIcon kind="forecast" />
             See the forecasts
           </Link>
-          <Link to="/market" className="button">
+          <Link to="/market" className="button with-icon">
+            <LinkIcon kind="market" />
             Open the market
           </Link>
         </p>
@@ -64,7 +70,10 @@ export default function WelcomePage() {
           {PAGES.map((p) => (
             <li key={p.to} className="panel">
               <h3>
-                <Link to={p.to}>{p.name}</Link>
+                <Link className="with-icon" to={p.to}>
+                  <LinkIcon kind={p.icon} />
+                  {p.name}
+                </Link>
               </h3>
               <p>{p.text}</p>
             </li>

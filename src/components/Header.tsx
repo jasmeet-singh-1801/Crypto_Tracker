@@ -3,10 +3,11 @@ import { Link, NavLink } from "react-router";
 import { useMoney } from "../lib/money";
 import { usePreferences } from "../lib/preferences";
 import type { ExchangeRate } from "../types";
+import { LinkIcon } from "./LinkIcon";
 import { Logo } from "./Logo";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-const COMMON = ["INR", "USD", "EUR", "GBP"];
+const COMMON = ["EUR", "USD", "GBP", "INR"];
 
 const option = (r: ExchangeRate) => (
   <option key={r.code} value={r.code}>
@@ -24,9 +25,18 @@ export function Header() {
         Crypto Tracker
       </Link>
       <nav aria-label="Main">
-        <NavLink to="/market">Market</NavLink>
-        <NavLink to="/compare">Compare</NavLink>
-        <NavLink to="/forecast">Forecast</NavLink>
+        <NavLink className="with-icon" to="/market">
+          <LinkIcon kind="market" />
+          Market
+        </NavLink>
+        <NavLink className="with-icon" to="/compare">
+          <LinkIcon kind="compare" />
+          Compare
+        </NavLink>
+        <NavLink className="with-icon" to="/forecast">
+          <LinkIcon kind="forecast" />
+          Forecast
+        </NavLink>
       </nav>
       <label>
         Currency{" "}

@@ -7,6 +7,7 @@ import { coinInfoQuery, coinQuery, historyQuery, RANGES } from "../api/queries";
 import { Change } from "../components/Change";
 import { CoinForecast } from "../components/CoinForecast";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { LinkIcon } from "../components/LinkIcon";
 import { PriceChart } from "../components/PriceChart";
 import { WatchButton } from "../components/WatchButton";
 import { formatDate } from "../lib/dates";
@@ -99,7 +100,10 @@ export default function CoinPage() {
   return (
     <>
       <p>
-        <Link to="/market">All coins</Link>
+        <Link className="with-icon" to="/market">
+          <LinkIcon kind="back" />
+          All coins
+        </Link>
       </p>
       {error && !coin && <ErrorMessage error={error} onRetry={() => void refetch()} />}
       {!coin && !error && <p role="status">Loading coin…</p>}
@@ -118,7 +122,8 @@ export default function CoinPage() {
             <ul className="links">
               {info.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.url} rel="noreferrer">
+                  <a className="with-icon" href={l.url} rel="noreferrer">
+                    <LinkIcon kind={l.kind} />
                     {l.label}
                   </a>
                 </li>

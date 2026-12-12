@@ -32,11 +32,11 @@ beforeEach(() => {
       return Response.json(
         url.pathname.endsWith("currencies")
           ? [
-              { iso_code: "INR", name: "Indian Rupee", type: "currency" },
+              { iso_code: "EUR", name: "Euro", type: "currency" },
               { iso_code: "JPY", name: "Japanese Yen", type: "currency" },
             ]
           : [
-              { date: today, quote: "INR", rate: 90 },
+              { date: today, quote: "EUR", rate: 0.9 },
               { date: today, quote: "JPY", rate: 150 },
             ],
       );
@@ -125,8 +125,8 @@ it("opens a coin, and converts its price and history with the currency", async (
   await userEvent.click(within(await screen.findByRole("table")).getByRole("link", { name: /Coin 1 / }));
   // The list stays on screen until the coin page has loaded.
   await screen.findByRole("heading", { level: 1, name: /^Coin 1 / });
-  expect(screen.getByText("₹90,000.00")).toBeInTheDocument();
-  expect(await screen.findByText("₹9,000.00")).toBeInTheDocument();
+  expect(screen.getByText("€900.00")).toBeInTheDocument();
+  expect(await screen.findByText("€90.00")).toBeInTheDocument();
   expect(screen.getByText("75.0%")).toBeInTheDocument();
 
   await userEvent.selectOptions(screen.getByRole("combobox", { name: "Currency" }), "JPY");

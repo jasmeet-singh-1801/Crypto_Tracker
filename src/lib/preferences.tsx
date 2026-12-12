@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from "react";
 
 interface Preferences {
-  /** ISO code, for example INR. */
+  /** ISO code, for example EUR. */
   currency: string;
   watchlist: string[];
 }
@@ -23,7 +23,7 @@ export function loadPreferences(): Preferences {
     // Use the defaults.
   }
   return {
-    currency: typeof stored.currency === "string" && /^[A-Z]{3}$/.test(stored.currency) ? stored.currency : "INR",
+    currency: typeof stored.currency === "string" && /^[A-Z]{3}$/.test(stored.currency) ? stored.currency : "EUR",
     watchlist: Array.isArray(stored.watchlist) ? stored.watchlist.filter((id) => typeof id === "string") : [],
   };
 }

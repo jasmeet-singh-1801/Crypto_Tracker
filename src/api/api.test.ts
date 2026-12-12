@@ -66,11 +66,19 @@ it("escapes the coin id in the address", async () => {
 it("keeps only web links from coin details", async () => {
   respond({
     description: "d",
-    links: { website: ["javascript:alert(1)"], reddit: ["https://reddit.com/r/x"], explorer: null },
+    links: {
+      website: ["javascript:alert(1)"],
+      source_code: ["https://github.com/x"],
+      reddit: ["https://reddit.com/r/x"],
+      explorer: null,
+    },
   });
   expect(await fetchCoinInfo("x")).toEqual({
     description: "d",
-    links: [{ label: "Reddit", url: "https://reddit.com/r/x" }],
+    links: [
+      { kind: "github", label: "Source code", url: "https://github.com/x" },
+      { kind: "reddit", label: "Reddit", url: "https://reddit.com/r/x" },
+    ],
   });
 });
 
