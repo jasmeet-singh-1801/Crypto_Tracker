@@ -41,8 +41,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 button[aria-pressed="true"]:not(.star) { background: var(--gold-fill); border-color: var(--gold-fill); color: #14161a; }
 
 .site-header, main { width: 100%; max-width: 64rem; margin: 0 auto; padding: 1rem; }
-.site-header { display: flex; justify-content: space-between; align-items: center; }
-.site-header { flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.site-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; }
 .site-header nav { display: flex; gap: 1.1rem; margin-right: auto; }
 .site-header nav a { color: var(--muted); text-decoration: none; padding: 0.3rem 0; border-bottom: 2px solid transparent; }
 .site-header nav a[aria-current="page"] { color: var(--text); border-color: var(--gold); }

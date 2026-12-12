@@ -17,7 +17,7 @@ export function MovementChart({ groups }: { groups: { predicted: number; real: n
       </ul>
       <div className="short-chart" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={2} barCategoryGap="28%">
+          <BarChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={2} barCategoryGap="28%">
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="name" stroke={GRID} tick={tick} interval={0} />
             <YAxis width={56} domain={[0, (max: number) => Math.ceil(max)]} allowDecimals={false} tickFormatter={(v: number) => `${v}%`} axisLine={false} tickLine={false} tick={tick} />

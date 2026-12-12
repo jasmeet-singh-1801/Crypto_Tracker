@@ -18,7 +18,7 @@ export function PriceChart({ points, currency, hourly, volumeNote }: { points: P
       <div aria-hidden="true">
         <div className="chart">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={points} margin={margin} syncId="coin">
+            <LineChart accessibilityLayer={false} data={points} margin={margin} syncId="coin">
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="time" minTickGap={48} tickFormatter={short} stroke={GRID} tick={tick} />
               <YAxis
@@ -33,7 +33,7 @@ export function PriceChart({ points, currency, hourly, volumeNote }: { points: P
         <p className="muted">{volumeNote}</p>
         <div className="volume-chart">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={points} margin={margin} syncId="coin">
+            <BarChart accessibilityLayer={false} data={points} margin={margin} syncId="coin">
               <XAxis dataKey="time" hide />
               <YAxis width={72} tickCount={3} tickFormatter={(v: number) => formatCompact(v, currency)} axisLine={false} tickLine={false} tick={tick} />
               <Tooltip {...tooltipStyle} cursor={{ fill: GRID }} formatter={(v) => [formatCompact(Number(v), currency), "Volume"]} labelFormatter={(t) => full(Number(t))} />

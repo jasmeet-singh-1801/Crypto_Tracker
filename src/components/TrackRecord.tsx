@@ -20,7 +20,7 @@ export function TrackRecord({ name, forecasts }: { name: string; forecasts: Past
       </ul>
       <div className="chart" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <ComposedChart accessibilityLayer={false} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="time" minTickGap={48} tickFormatter={formatShortDay} stroke={GRID} tick={tick} />
             <YAxis width={56} tickFormatter={(v: number) => `${v}%`} axisLine={false} tickLine={false} tick={tick} />

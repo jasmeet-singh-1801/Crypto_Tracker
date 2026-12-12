@@ -24,7 +24,7 @@ interface Forecast {
   risk: Risk;
 }
 
-export type ForecastResult = { forecast: Forecast } | { unavailable: string };
+type ForecastResult = { forecast: Forecast } | { unavailable: string };
 
 const DAY = 86_400_000;
 const LONGEST_WINDOW = 90;

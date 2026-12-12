@@ -1,6 +1,6 @@
 /** All my websites share an address, so they share this key and a visitor chooses only once. index.html reads it first. */
 const KEY = "theme";
-export type Theme = "dark" | "light";
+type Theme = "dark" | "light";
 
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
