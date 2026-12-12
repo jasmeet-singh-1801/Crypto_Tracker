@@ -1,6 +1,6 @@
 # Crypto Tracker
 
-**[Open the website](https://jasmeet-singh-1801.github.io/Crypto_Tracker/)**
+**[Open the website](https://jasmeet-singh-dev.github.io/Crypto_Tracker/)**
 
 Live prices for the 100 largest cryptocurrencies, and a machine learning forecast of how far each price may move in
 the next 7 days. The site shows how often its forecasts were right, including the misses.

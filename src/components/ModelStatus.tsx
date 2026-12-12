@@ -107,7 +107,7 @@ export function ModelStatus({ trainedTo }: { trainedTo: string }) {
       <p>
         This copy of the website has no server. It uses a stored model, trained on data up to {formatDate(trainedTo)},
         with the latest prices. The version with Docker trains a new model every week and checks its own forecasts;{" "}
-        <a href="https://github.com/jasmeet-singh-1801/Crypto_Tracker#run-it">see how to run it</a>.
+        <a href="https://github.com/jasmeet-singh-dev/Crypto_Tracker#run-it">see how to run it</a>.
       </p>
     );
   }

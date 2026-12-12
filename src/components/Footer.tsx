@@ -68,7 +68,7 @@ export function Footer() {
           <h2>Project</h2>
           <ul>
             <li>
-              <a className="with-icon" href="https://github.com/jasmeet-singh-1801/Crypto_Tracker">
+              <a className="with-icon" href="https://github.com/jasmeet-singh-dev/Crypto_Tracker">
                 <LinkIcon kind="github" />
                 Code on GitHub
               </a>
