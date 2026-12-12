@@ -3,7 +3,14 @@ import { expect, it, vi } from "vitest";
 import { rawCandles, rawCoinLoreTicker, rawTicker } from "../test/fixtures";
 import { fetchBinanceHistory } from "./binance";
 import { fetchCoinLoreCoins } from "./coinlore";
-import { fetchCoin, fetchCoinInfo, fetchMarketSummary, fetchPaprikaHistory, fetchTopCoins, historyQuery } from "./coinpaprika";
+import {
+  fetchCoin,
+  fetchCoinInfo,
+  fetchMarketSummary,
+  fetchPaprikaHistory,
+  fetchTopCoins,
+  historyQuery,
+} from "./coinpaprika";
 import { RANGES } from "./queries";
 import { fetchRates } from "./rates";
 
@@ -26,15 +33,25 @@ it("reports an error when no coin is usable", async () => {
   await expect(fetchMarketSummary()).rejects.toThrow("no usable data");
 });
 
-it.each([[404, "not found"], [429, "request limit"], [402, "request limit"], [500, "error (500)"]])(
-  "explains status %i", async (status, message) => {
-    respond({}, status);
-    await expect(fetchCoin("x")).rejects.toThrow(message);
-  },
-);
+it.each([
+  [404, "not found"],
+  [429, "request limit"],
+  [402, "request limit"],
+  [500, "error (500)"],
+])("explains status %i", async (status, message) => {
+  respond({}, status);
+  await expect(fetchCoin("x")).rejects.toThrow(message);
+});
 
 it("reads CoinLore's text amounts, uses CoinPaprika's ids and leaves out the unreliable 7-day change", async () => {
-  respond({ data: [rawCoinLoreTicker(1, "XRP", "ripple"), rawCoinLoreTicker(2, "FIL", "filecoin"), { symbol: "BAD" }, { ...rawCoinLoreTicker(3, "X", "x"), price_usd: null }] });
+  respond({
+    data: [
+      rawCoinLoreTicker(1, "XRP", "ripple"),
+      rawCoinLoreTicker(2, "FIL", "filecoin"),
+      { symbol: "BAD" },
+      { ...rawCoinLoreTicker(3, "X", "x"), price_usd: null },
+    ],
+  });
   const coins = await fetchCoinLoreCoins();
   expect(coins.map((c) => c.id)).toEqual(["xrp-xrp", "fil-filecoin"]);
   expect(coins[0]).toMatchObject({ source: "CoinLore", price: 1.5, change24h: -2, change7d: null, maxSupply: null });
@@ -47,12 +64,21 @@ it("escapes the coin id in the address", async () => {
 });
 
 it("keeps only web links from coin details", async () => {
-  respond({ description: "d", links: { website: ["javascript:alert(1)"], reddit: ["https://reddit.com/r/x"], explorer: null } });
-  expect(await fetchCoinInfo("x")).toEqual({ description: "d", links: [{ label: "Reddit", url: "https://reddit.com/r/x" }] });
+  respond({
+    description: "d",
+    links: { website: ["javascript:alert(1)"], reddit: ["https://reddit.com/r/x"], explorer: null },
+  });
+  expect(await fetchCoinInfo("x")).toEqual({
+    description: "d",
+    links: [{ label: "Reddit", url: "https://reddit.com/r/x" }],
+  });
 });
 
 it("converts CoinPaprika history to points", async () => {
-  respond([{ timestamp: "2026-12-11T00:00:00Z", price: 5, volume_24h: 7 }, { timestamp: "2026-12-12T00:00:00Z", price: null }]);
+  respond([
+    { timestamp: "2026-12-11T00:00:00Z", price: 5, volume_24h: 7 },
+    { timestamp: "2026-12-12T00:00:00Z", price: null },
+  ]);
   expect(await fetchPaprikaHistory("x", 30)).toEqual([{ time: Date.UTC(2026, 11, 11), price: 5, volume: 7 }]);
 });
 
@@ -72,16 +98,30 @@ it("takes average prices from Binance and skips days without trades", async () =
   expect((await fetchBinanceHistory({ symbol: "abc", price: 100 }, 2)).map((p) => p.price)).toEqual([90, 102]);
 });
 
-it.each([["another coin with the same symbol", rawCandles([300])], ["no candles", []]])("rejects %s", async (_, candles) => {
+it.each([
+  ["another coin with the same symbol", rawCandles([300])],
+  ["no candles", []],
+])("rejects %s", async (_, candles) => {
   respond(candles);
   await expect(fetchBinanceHistory({ symbol: "abc", price: 100 }, 1)).rejects.toThrow("does not trade");
 });
 
 it("offers current national currencies only", async () => {
   const today = new Date().toISOString().slice(0, 10);
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => Response.json(String(url).includes("/currencies")
-    ? [{ iso_code: "INR", name: "Indian Rupee", type: "currency" }, { iso_code: "BTC", name: "Bitcoin", type: "crypto" },
-      { iso_code: "OLD", name: "Old Money", type: "currency" }]
-    : [{ date: today, quote: "INR", rate: 90 }, { date: today, quote: "BTC", rate: 1 }, { date: "2020-01-01", quote: "OLD", rate: 2 }]));
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
+    Response.json(
+      String(url).includes("/currencies")
+        ? [
+            { iso_code: "INR", name: "Indian Rupee", type: "currency" },
+            { iso_code: "BTC", name: "Bitcoin", type: "crypto" },
+            { iso_code: "OLD", name: "Old Money", type: "currency" },
+          ]
+        : [
+            { date: today, quote: "INR", rate: 90 },
+            { date: today, quote: "BTC", rate: 1 },
+            { date: "2020-01-01", quote: "OLD", rate: 2 },
+          ],
+    ),
+  );
   expect((await fetchRates()).map((r) => r.code)).toEqual(["INR", "USD"]);
 });

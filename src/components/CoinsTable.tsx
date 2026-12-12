@@ -44,65 +44,109 @@ export function CoinsTable({ coins }: { coins: Coin[] }) {
     <section aria-label="Coins">
       <div className="toolbar">
         <input
-          type="search" aria-label="Search coins" placeholder="Search by name or symbol" value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          type="search"
+          aria-label="Search coins"
+          placeholder="Search by name or symbol"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
         />
         <label>
-          <input type="checkbox" checked={onlyWatched} onChange={(e) => { setOnlyWatched(e.target.checked); setPage(1); }} />
-          {" "}Watchlist only
+          <input
+            type="checkbox"
+            checked={onlyWatched}
+            onChange={(e) => {
+              setOnlyWatched(e.target.checked);
+              setPage(1);
+            }}
+          />{" "}
+          Watchlist only
         </label>
       </div>
-      {onlyWatched && unlisted > 0 && <p>{unlisted} of your watched coins {unlisted === 1 ? "is" : "are"} no longer in the top 100.</p>}
+      {onlyWatched && unlisted > 0 && (
+        <p>
+          {unlisted} of your watched coins {unlisted === 1 ? "is" : "are"} no longer in the top 100.
+        </p>
+      )}
 
       <table className="coins">
         <thead>
           <tr>
-            <th scope="col"><span className="visually-hidden">Watch</span></th>
+            <th scope="col">
+              <span className="visually-hidden">Watch</span>
+            </th>
             <th scope="col">Coin</th>
             {COLUMNS.map(({ key, label, className }) => (
               <th
-                key={key} scope="col" className={`number ${className ?? ""}`}
+                key={key}
+                scope="col"
+                className={`number ${className ?? ""}`}
                 aria-sort={sort.key === key ? (sort.descending ? "descending" : "ascending") : undefined}
               >
                 <button type="button" onClick={() => sortBy(key)}>
-                  {label}<span aria-hidden="true">{sort.key === key ? (sort.descending ? " ↓" : " ↑") : ""}</span>
+                  {label}
+                  <span aria-hidden="true">{sort.key === key ? (sort.descending ? " ↓" : " ↑") : ""}</span>
                 </button>
               </th>
             ))}
-            <th scope="col" className="wide">Last 7 days</th>
+            <th scope="col" className="wide">
+              Last 7 days
+            </th>
             <td />
           </tr>
         </thead>
         <tbody>
           {found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((c) => (
             <tr key={c.id}>
-              <td><WatchButton id={c.id} name={c.name} /></td>
+              <td>
+                <WatchButton id={c.id} name={c.name} />
+              </td>
               <th scope="row">
                 <Link to={`/coins/${c.id}`}>
                   <img src={logoUrl(c.id)} alt="" width="28" height="28" loading="lazy" />
-                  <span>{c.name} <small>{c.symbol}</small></span>
+                  <span>
+                    {c.name} <small>{c.symbol}</small>
+                  </span>
                 </Link>
               </th>
               <td className="number wide">{c.rank}</td>
               <td className="number">{price(c.price)}</td>
-              <td className="number"><Change percent={c.change24h} /></td>
+              <td className="number">
+                <Change percent={c.change24h} />
+              </td>
               <td className="number wide">{c.change7d === null ? "–" : <Change percent={c.change7d} />}</td>
               <td className="number wide">{compact(c.marketCap)}</td>
               <td className="number wide">{compact(c.volume24h)}</td>
-              <td className="wide"><Sparkline coin={c} /></td>
-              <td className="chevron" aria-hidden="true">›</td>
+              <td className="wide">
+                <Sparkline coin={c} />
+              </td>
+              <td className="chevron" aria-hidden="true">
+                ›
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       {found.length === 0 && (
-        <p>{onlyWatched && watchlist.length === 0 ? "Your watchlist is empty. Use the star next to a coin to add it." : "No coins match."}</p>
+        <p>
+          {onlyWatched && watchlist.length === 0
+            ? "Your watchlist is empty. Use the star next to a coin to add it."
+            : "No coins match."}
+        </p>
       )}
 
       <nav className="pager" aria-label="Table pages">
-        <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-        <span aria-live="polite">Page {page} of {pages}</span>
-        <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</button>
+        <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>
+          Previous
+        </button>
+        <span aria-live="polite">
+          Page {page} of {pages}
+        </span>
+        <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>
+          Next
+        </button>
       </nav>
     </section>
   );

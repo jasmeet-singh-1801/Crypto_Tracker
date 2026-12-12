@@ -27,6 +27,9 @@ export function movers(coins: Coin[], count: number) {
   const sorted = coins.toSorted((a, b) => b.change24h - a.change24h);
   return {
     up: sorted.filter((c) => c.change24h > 0).slice(0, count),
-    down: sorted.filter((c) => c.change24h < 0).slice(-count).reverse(),
+    down: sorted
+      .filter((c) => c.change24h < 0)
+      .slice(-count)
+      .reverse(),
   };
 }

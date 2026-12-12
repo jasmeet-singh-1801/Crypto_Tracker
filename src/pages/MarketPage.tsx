@@ -8,6 +8,7 @@ import { Movers } from "../components/Movers";
 
 export function MarketPage() {
   const { data, error, refetch, dataUpdatedAt } = useQuery(topCoinsQuery);
+  const updated = new Date(dataUpdatedAt).toLocaleTimeString("en-IN", { timeStyle: "short" });
   return (
     <>
       <h1>Top 100 cryptocurrencies</h1>
@@ -15,7 +16,11 @@ export function MarketPage() {
       {!data && !error && <p role="status">Loading prices…</p>}
       {data && (
         <>
-          <p className="muted">Updated {new Date(dataUpdatedAt).toLocaleTimeString("en-IN", { timeStyle: "short" })}. Changes are measured in US dollars.{data[0]?.source === "CoinLore" && " CoinPaprika is not available right now, so these prices are from CoinLore."}</p>
+          <p className="muted">
+            Updated {updated}. Changes are measured in US dollars.
+            {data[0]?.source === "CoinLore" &&
+              " CoinPaprika is not available right now, so these prices are from CoinLore."}
+          </p>
           <MarketSummary />
           <Movers coins={data} />
           <CoinsTable coins={data} />

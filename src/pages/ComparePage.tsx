@@ -7,6 +7,7 @@ import { SERIES } from "../components/chartTheme";
 import { CompareChart } from "../components/CompareChart";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { alignPrices, returnCorrelation } from "../lib/compare";
+import { formatShare } from "../lib/format";
 import { riskStats } from "../lib/stats";
 
 const DEFAULT_COINS = "btc-bitcoin,eth-ethereum";
@@ -42,17 +43,33 @@ export default function ComparePage() {
         {slots.map((id, i) => (
           <label key={SERIES[i]}>
             <span className="swatch" style={{ background: SERIES[i] }} /> Coin {i + 1}{" "}
-            <select value={id} onChange={(e) => update(slots.map((s, k) => (k === i ? e.target.value : s)), days)}>
+            <select
+              value={id}
+              onChange={(e) =>
+                update(
+                  slots.map((s, k) => (k === i ? e.target.value : s)),
+                  days,
+                )
+              }
+            >
               <option value="">None</option>
               {unknown.includes(id) && <option value={id}>{id}</option>}
-              {coins?.filter((c) => c.id === id || !slots.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {coins
+                ?.filter((c) => c.id === id || !slots.includes(c.id))
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
             </select>
           </label>
         ))}
       </div>
       <div className="ranges" role="group" aria-label="Period">
         {PERIODS.map((r) => (
-          <button key={r.days} type="button" aria-pressed={r.days === days} onClick={() => update(slots, r.days)}>{r.label}</button>
+          <button key={r.days} type="button" aria-pressed={r.days === days} onClick={() => update(slots, r.days)}>
+            {r.label}
+          </button>
         ))}
       </div>
 
@@ -61,7 +78,9 @@ export default function ComparePage() {
       {coins && used.length === 0 && <p>Choose at least one coin.</p>}
       {failed?.error && <ErrorMessage error={failed.error} onRetry={() => void failed.refetch()} />}
       {!failed && used.length > 0 && loaded.length < used.length && <p role="status">Loading history…</p>}
-      {used.length > 0 && loaded.length === used.length && rows.length < 2 && <p>These coins have no common price history in this period.</p>}
+      {used.length > 0 && loaded.length === used.length && rows.length < 2 && (
+        <p>These coins have no common price history in this period.</p>
+      )}
 
       {rows.length >= 2 && (
         <>
@@ -73,8 +92,16 @@ export default function ComparePage() {
             <table aria-label="Return and risk">
               <thead>
                 <tr>
-                  <th scope="col">Coin</th><th scope="col" className="number">Price change</th>
-                  <th scope="col" className="number">Largest fall from a high</th><th scope="col" className="number">Volatility, per year</th>
+                  <th scope="col">Coin</th>
+                  <th scope="col" className="number">
+                    Price change
+                  </th>
+                  <th scope="col" className="number">
+                    Largest fall from a high
+                  </th>
+                  <th scope="col" className="number">
+                    Volatility, per year
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -82,10 +109,12 @@ export default function ComparePage() {
                   const stats = riskStats(rows.map((r) => ({ time: r.time, price: r.prices[i]! })));
                   return (
                     <tr key={s.id}>
-                      <th scope="row"><span className="swatch" style={{ background: s.color }} /> {s.name}</th>
+                      <th scope="row">
+                        <span className="swatch" style={{ background: s.color }} /> {s.name}
+                      </th>
                       <td className="number">{stats ? <Change percent={stats.change * 100} /> : "–"}</td>
-                      <td className="number">{stats ? `${(stats.maxDrawdown * 100).toFixed(1)}%` : "–"}</td>
-                      <td className="number">{stats ? `${(stats.volatility * 100).toFixed(1)}%` : "–"}</td>
+                      <td className="number">{stats ? formatShare(stats.maxDrawdown) : "–"}</td>
+                      <td className="number">{stats ? formatShare(stats.volatility) : "–"}</td>
                     </tr>
                   );
                 })}
@@ -98,14 +127,28 @@ export default function ComparePage() {
               <h2>Do they move together?</h2>
               <div className="scroll">
                 <table aria-label="Correlation">
-                  <thead><tr><td />{used.map((s) => <th key={s.id} scope="col" className="number">{s.name}</th>)}</tr></thead>
+                  <thead>
+                    <tr>
+                      <td />
+                      {used.map((s) => (
+                        <th key={s.id} scope="col" className="number">
+                          {s.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
                   <tbody>
                     {used.map((a, i) => (
                       <tr key={a.id}>
                         <th scope="row">{a.name}</th>
                         {used.map((b, k) => (
                           <td key={b.id} className="number">
-                            {i === k ? "–" : returnCorrelation(rows.map((r) => r.prices[i]!), rows.map((r) => r.prices[k]!))?.toFixed(2) ?? "–"}
+                            {i === k
+                              ? "–"
+                              : (returnCorrelation(
+                                  rows.map((r) => r.prices[i]!),
+                                  rows.map((r) => r.prices[k]!),
+                                )?.toFixed(2) ?? "–")}
                           </td>
                         ))}
                       </tr>
@@ -113,7 +156,9 @@ export default function ComparePage() {
                   </tbody>
                 </table>
               </div>
-              <p className="muted">Correlation of daily moves: 1 means always together, 0 no relation, −1 always opposite.</p>
+              <p className="muted">
+                Correlation of daily moves: 1 means always together, 0 no relation, −1 always opposite.
+              </p>
             </>
           )}
           <p className="muted">Calculated from daily average prices in US dollars.</p>

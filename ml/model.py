@@ -42,12 +42,13 @@ def fit(train: pd.DataFrame) -> dict:
     scaler = StandardScaler().fit(train[FEATURES])
     ridge = Ridge(alpha=1.0).fit(scaler.transform(train[FEATURES]), train.future_log_vol)
     weights = ridge.coef_ / scaler.scale_
-    log_vol = float(ridge.intercept_ - weights @ scaler.mean_) + train[FEATURES].to_numpy() @ weights
+    intercept = float(ridge.intercept_ - weights @ scaler.mean_)
+    log_vol = intercept + train[FEATURES].to_numpy() @ weights
     low, high = np.quantile(train.future_return / np.exp(log_vol), QUANTILES)
     return {
         "features": FEATURES,
         "weights": weights.tolist(),
-        "intercept": float(ridge.intercept_ - weights @ scaler.mean_),
+        "intercept": intercept,
         "low": float(low),
         "high": float(high),
         # Thirds of the predicted volatility: the limits between low, medium and high risk.

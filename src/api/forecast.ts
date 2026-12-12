@@ -43,7 +43,14 @@ export interface ServerStatus {
   last_round: { finished_at: string; next_training: string; problems: string[] } | null;
   current_model: number | null;
   /** The latest 10, newest first. `rejected` holds the reasons. */
-  trainings: { id: number; created_at: string; rejected: string | null; trained_to: string | null; inside: number | null; forecasts: number }[];
+  trainings: {
+    id: number;
+    created_at: string;
+    rejected: string | null;
+    trained_to: string | null;
+    inside: number | null;
+    forecasts: number;
+  }[];
   waiting: number;
   next_result: string | null;
   last_backup: string | null;

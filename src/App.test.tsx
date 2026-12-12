@@ -12,7 +12,11 @@ const tickers = [
   { ...rawTicker(33, { name: "Bitcoin", symbol: "BTC", usd: parity.prices.at(-1)! }), id: "btc-bitcoin" },
 ];
 const today = new Date().toISOString().slice(0, 10);
-const paprikaHistory = [100, 200, 50].map((price, i) => ({ timestamp: `2026-12-0${i + 1}T00:00:00Z`, price, volume_24h: 1 }));
+const paprikaHistory = [100, 200, 50].map((price, i) => ({
+  timestamp: `2026-12-0${i + 1}T00:00:00Z`,
+  price,
+  volume_24h: 1,
+}));
 let failWith: number | undefined;
 let paprikaRefuses: boolean;
 let requests: URL[];
@@ -25,22 +29,36 @@ beforeEach(() => {
     const url = new URL(String(input));
     requests.push(url);
     if (url.host === "api.frankfurter.dev") {
-      return Response.json(url.pathname.endsWith("currencies")
-        ? [{ iso_code: "INR", name: "Indian Rupee", type: "currency" }, { iso_code: "JPY", name: "Japanese Yen", type: "currency" }]
-        : [{ date: today, quote: "INR", rate: 90 }, { date: today, quote: "JPY", rate: 150 }]);
+      return Response.json(
+        url.pathname.endsWith("currencies")
+          ? [
+              { iso_code: "INR", name: "Indian Rupee", type: "currency" },
+              { iso_code: "JPY", name: "Japanese Yen", type: "currency" },
+            ]
+          : [
+              { date: today, quote: "INR", rate: 90 },
+              { date: today, quote: "JPY", rate: 150 },
+            ],
+      );
     }
     if (failWith) return new Response("{}", { status: failWith });
     if (url.host === "data-api.binance.vision") {
-      if (url.pathname.endsWith("/ticker/price")) return Response.json([{ symbol: "XRPUSDT", price: "1.5" }, { symbol: "FILUSDT", price: "9" }]);
+      if (url.pathname.endsWith("/ticker/price"))
+        return Response.json([
+          { symbol: "XRPUSDT", price: "1.5" },
+          { symbol: "FILUSDT", price: "9" },
+        ]);
       if (url.pathname.endsWith("/ticker")) return Response.json([{ symbol: "XRPUSDT", priceChangePercent: "4.2" }]);
       // Like a browser: the error for an unknown pair has no CORS header, so fetch itself fails.
       if (url.searchParams.get("symbol") !== "BTCUSDT") throw new TypeError("Failed to fetch");
       return Response.json(rawCandles(parity.prices));
     }
     if (url.host === "api.coinlore.net") {
-      return Response.json({ data: url.pathname.endsWith("global/")
-        ? { total_mcap: "2000", total_volume: "100", btc_d: "55.2", mcap_change: "1" }
-        : [rawCoinLoreTicker(1, "XRP", "ripple"), rawCoinLoreTicker(2, "FIL", "filecoin")] });
+      return Response.json({
+        data: url.pathname.endsWith("global/")
+          ? { total_mcap: "2000", total_volume: "100", btc_d: "55.2", mcap_change: "1" }
+          : [rawCoinLoreTicker(1, "XRP", "ripple"), rawCoinLoreTicker(2, "FIL", "filecoin")],
+      });
     }
     // Like a browser: this refusal has no CORS header either.
     if (paprikaRefuses) throw new TypeError("Failed to fetch");
@@ -53,7 +71,12 @@ beforeEach(() => {
   });
 });
 
-const open = (path = "/market") => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+const open = (path = "/market") =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
 const rows = () => within(screen.getByRole("table")).getAllByRole("row").length - 1;
 const firstCoin = () => within(screen.getByRole("table")).getAllByRole("rowheader")[0]!;
 const paprikaRequests = () => requests.filter((u) => u.host === "api.coinpaprika.com").length;
@@ -230,14 +253,18 @@ it("switches to CoinLore when CoinPaprika refuses, and says so", async () => {
 it("has working page links in the footer, which open the page at its top", async () => {
   const scroll = vi.spyOn(window, "scrollTo");
   open();
-  await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("link", { name: "Compare" }));
+  await userEvent.click(
+    within(screen.getByRole("navigation", { name: "Pages" })).getByRole("link", { name: "Compare" }),
+  );
   expect(await screen.findByRole("heading", { level: 1, name: "Compare coins" })).toBeInTheDocument();
   expect(scroll).toHaveBeenCalledExactlyOnceWith(0, 0);
 });
 
 it("welcomes visitors without asking any price service, and leads to the pages", async () => {
   open("/");
-  expect(await screen.findByRole("heading", { level: 1, name: /How far could crypto prices move/ })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("heading", { level: 1, name: /How far could crypto prices move/ }),
+  ).toBeInTheDocument();
   expect(screen.getByText(/weekly test forecasts for Bitcoin/)).toHaveTextContent(/The last 52 .* 45 times .* 7 times/);
   expect(requests.filter((u) => u.host !== "api.frankfurter.dev")).toHaveLength(0);
   await userEvent.click(screen.getByRole("link", { name: "Open the market" }));

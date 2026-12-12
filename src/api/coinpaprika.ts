@@ -17,14 +17,33 @@ export function parseCoin(raw: unknown): Coin | undefined {
   if (!isRecord(raw) || !isRecord(raw.quotes) || !isRecord(raw.quotes.USD)) return undefined;
   const { id, name, symbol, rank } = raw;
   const { price, market_cap, volume_24h, percent_change_24h, percent_change_7d, ath_price, ath_date } = raw.quotes.USD;
-  if (typeof id !== "string" || typeof name !== "string" || typeof symbol !== "string" || !isNumber(rank)
-    || !isNumber(price) || !isNumber(market_cap) || !isNumber(volume_24h)
-    || !isNumber(percent_change_24h) || !isNumber(percent_change_7d)) return undefined;
+  if (
+    typeof id !== "string" ||
+    typeof name !== "string" ||
+    typeof symbol !== "string" ||
+    !isNumber(rank) ||
+    !isNumber(price) ||
+    !isNumber(market_cap) ||
+    !isNumber(volume_24h) ||
+    !isNumber(percent_change_24h) ||
+    !isNumber(percent_change_7d)
+  )
+    return undefined;
   return {
-    id, source: "CoinPaprika", name, symbol, rank, price, marketCap: market_cap, volume24h: volume_24h,
-    change24h: percent_change_24h, change7d: percent_change_7d,
-    totalSupply: positiveOrNull(raw.total_supply), maxSupply: positiveOrNull(raw.max_supply),
-    allTimeHigh: positiveOrNull(ath_price), allTimeHighDate: typeof ath_date === "string" ? ath_date : null,
+    id,
+    source: "CoinPaprika",
+    name,
+    symbol,
+    rank,
+    price,
+    marketCap: market_cap,
+    volume24h: volume_24h,
+    change24h: percent_change_24h,
+    change7d: percent_change_7d,
+    totalSupply: positiveOrNull(raw.total_supply),
+    maxSupply: positiveOrNull(raw.max_supply),
+    allTimeHigh: positiveOrNull(ath_price),
+    allTimeHighDate: typeof ath_date === "string" ? ath_date : null,
   };
 }
 
@@ -58,13 +77,20 @@ export async function fetchCoinInfo(id: string, signal?: AbortSignal): Promise<C
 
 export async function fetchMarketSummary(signal?: AbortSignal): Promise<MarketSummary> {
   const raw = await getJson(`${BASE}/global`, signal);
-  if (!isRecord(raw) || !isNumber(raw.market_cap_usd) || !isNumber(raw.volume_24h_usd)
-    || !isNumber(raw.bitcoin_dominance_percentage) || !isNumber(raw.market_cap_change_24h)) {
+  if (
+    !isRecord(raw) ||
+    !isNumber(raw.market_cap_usd) ||
+    !isNumber(raw.volume_24h_usd) ||
+    !isNumber(raw.bitcoin_dominance_percentage) ||
+    !isNumber(raw.market_cap_change_24h)
+  ) {
     throw new ApiError(NO_DATA);
   }
   return {
-    marketCap: raw.market_cap_usd, volume24h: raw.volume_24h_usd,
-    bitcoinShare: raw.bitcoin_dominance_percentage, marketCapChange24h: raw.market_cap_change_24h,
+    marketCap: raw.market_cap_usd,
+    volume24h: raw.volume_24h_usd,
+    bitcoinShare: raw.bitcoin_dominance_percentage,
+    marketCapChange24h: raw.market_cap_change_24h,
   };
 }
 
@@ -78,7 +104,10 @@ export function historyQuery(days: number, now: number): string {
 }
 
 export async function fetchPaprikaHistory(id: string, days: number, signal?: AbortSignal): Promise<PricePoint[]> {
-  const raw = await getJson(`${BASE}/tickers/${encodeURIComponent(id)}/historical?${historyQuery(days, Date.now())}`, signal);
+  const raw = await getJson(
+    `${BASE}/tickers/${encodeURIComponent(id)}/historical?${historyQuery(days, Date.now())}`,
+    signal,
+  );
   if (!Array.isArray(raw)) throw new ApiError(NO_DATA);
   return raw.flatMap((p: unknown) => {
     if (!isRecord(p) || typeof p.timestamp !== "string" || !isNumber(p.price)) return [];

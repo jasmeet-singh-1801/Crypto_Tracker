@@ -39,14 +39,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [preferences]);
 
-  const value = useMemo(() => ({
-    ...preferences,
-    setCurrency: (currency: string) => setPreferences((p) => ({ ...p, currency })),
-    toggleWatched: (id: string) => setPreferences((p) => ({
-      ...p,
-      watchlist: p.watchlist.includes(id) ? p.watchlist.filter((w) => w !== id) : [...p.watchlist, id],
-    })),
-  }), [preferences]);
+  const value = useMemo(
+    () => ({
+      ...preferences,
+      setCurrency: (currency: string) => setPreferences((p) => ({ ...p, currency })),
+      toggleWatched: (id: string) =>
+        setPreferences((p) => ({
+          ...p,
+          watchlist: p.watchlist.includes(id) ? p.watchlist.filter((w) => w !== id) : [...p.watchlist, id],
+        })),
+    }),
+    [preferences],
+  );
 
   return <Context value={value}>{children}</Context>;
 }

@@ -3,7 +3,14 @@ import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
 // jsdom has no layout: give the chart container a fixed observer and ignore scrolling.
-vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 // Like newer browsers, scrollTo returns a promise, which an effect must not pass on to React.
 window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo;
 

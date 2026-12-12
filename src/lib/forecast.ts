@@ -45,21 +45,27 @@ export function predict(model: ForecastModel, prices: number[]) {
     return_7: sum(last(7)),
     return_30: sum(last(30)),
   };
-  const logVol = model.features.reduce((total, name, i) => total + model.weights[i]! * features[name]!, model.intercept);
+  const logVol = model.features.reduce(
+    (total, name, i) => total + model.weights[i]! * features[name]!,
+    model.intercept,
+  );
   const vol = Math.exp(logVol);
   return { vol, low: model.low * vol, high: model.high * vol, vol30: rms(last(30)) };
 }
 
-/** Forecast from daily history. Says why when the model does not apply to the coin. */
 export function forecastCoin(model: ForecastModel, history: PricePoint[], now: number): ForecastResult {
   // The current day's average is not final yet.
   const finished = history.filter((p) => p.time + DAY <= now).slice(-(LONGEST_WINDOW + 1));
   const last = finished.at(-1);
-  if (!last || finished.length <= LONGEST_WINDOW) return { unavailable: "This coin has less than 91 days of price history." };
+  if (!last || finished.length <= LONGEST_WINDOW)
+    return { unavailable: "This coin has less than 91 days of price history." };
   const gap = finished.some((p, i) => p.price <= 0 || (i > 0 && p.time - finished[i - 1]!.time !== DAY));
   if (gap || now - last.time > 3 * DAY) return { unavailable: "The recent price history has missing days." };
 
-  const { vol, low, high, vol30 } = predict(model, finished.map((p) => p.price));
+  const { vol, low, high, vol30 } = predict(
+    model,
+    finished.map((p) => p.price),
+  );
   if (!(vol30 >= model.vol_30_limits[0]!)) {
     return { unavailable: "The price barely moves, as with stablecoins. The model was not trained on such coins." };
   }
@@ -89,6 +95,10 @@ export interface PastForecast {
 export const isInside = (f: PastForecast) => f.actual >= f.low && f.actual <= f.high;
 
 /** Rows of track-record.json: date, low, high and real change. */
-export const toPastForecasts = (rows: (string | number)[][] = []): PastForecast[] => rows.map(([date, low, high, actual]) => (
-  { time: Date.parse(String(date)), low: Number(low), high: Number(high), actual: Number(actual) }
-));
+export const toPastForecasts = (rows: (string | number)[][] = []): PastForecast[] =>
+  rows.map(([date, low, high, actual]) => ({
+    time: Date.parse(String(date)),
+    low: Number(low),
+    high: Number(high),
+    actual: Number(actual),
+  }));

@@ -19,7 +19,8 @@ from ml.model import FEATURES, HORIZON, QUANTILES, dataset, range_loss
 from ml.train import TEST_START, TRAIN_COINS, UNSEEN_COINS
 
 TEST_END = pd.Timestamp("2026-01-01")
-HIGH_LOW = [f"high_low_{d}" for d in (1, 7, 30)]
+HIGH_LOW_DAYS = (1, 7, 30)
+HIGH_LOW = [f"high_low_{d}" for d in HIGH_LOW_DAYS]
 BITCOIN = ["bitcoin_vol_7", "bitcoin_return_7"]
 
 Predict = Callable[[pd.DataFrame], np.ndarray]
@@ -29,10 +30,11 @@ Fit = Callable[[pd.DataFrame], Predict]
 def high_low_volatility(rows: list[list], index: pd.Index) -> pd.DataFrame:
     """Parkinson's estimate: the log of the volatility that a day's highest and lowest price suggest."""
     frame = pd.DataFrame(rows).iloc[:, [0, 2, 3]].astype(float)
-    frame.index = pd.to_datetime(frame.iloc[:, 0], unit="ms")
-    squared = np.log(frame.iloc[:, 1] / frame.iloc[:, 2]) ** 2 / (4 * np.log(2))
+    frame.columns = ["open_time", "high", "low"]
+    frame.index = pd.to_datetime(frame.open_time, unit="ms")
+    squared = np.log(frame.high / frame.low) ** 2 / (4 * np.log(2))
     squared = squared.reindex(index).where(lambda s: s > 0)
-    return pd.DataFrame({f"high_low_{d}": np.log(squared.rolling(d).mean()) / 2 for d in (1, 7, 30)})
+    return pd.DataFrame({f"high_low_{d}": np.log(squared.rolling(d).mean()) / 2 for d in HIGH_LOW_DAYS})
 
 
 def load(symbol: str, coin: str, now: datetime) -> pd.DataFrame:

@@ -10,23 +10,31 @@ export function formatPrice(value: number, currency: string): string {
     return new Intl.NumberFormat(locale(currency), { ...options, maximumSignificantDigits: 4 }).format(value);
   }
   const usual = new Intl.NumberFormat(locale(currency), options).resolvedOptions().maximumFractionDigits ?? 2;
-  return new Intl.NumberFormat(locale(currency), { ...options, maximumFractionDigits: Math.max(usual, 2) }).format(value);
+  return new Intl.NumberFormat(locale(currency), { ...options, maximumFractionDigits: Math.max(usual, 2) }).format(
+    value,
+  );
 }
 
-/** Short form for large amounts and axis labels. */
 export function formatCompact(value: number, currency: string): string {
   return new Intl.NumberFormat("en-US", {
-    style: "currency", currency, notation: "compact", maximumSignificantDigits: 4,
+    style: "currency",
+    currency,
+    notation: "compact",
+    maximumSignificantDigits: 4,
   }).format(value);
 }
 
 /** Signed percentage; the sign carries the direction, so colour is never the only cue. */
 export function formatPercent(percent: number): string {
   return `${new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: "exceptZero",
   }).format(percent)}%`;
 }
 
-/** Short form for a number of coins. */
+/** A fraction as a percentage without a sign: 0.806 becomes 80.6%. */
+export const formatShare = (share: number, decimals = 1) => `${(share * 100).toFixed(decimals)}%`;
+
 export const formatAmount = (value: number) =>
   new Intl.NumberFormat("en-US", { notation: "compact", maximumSignificantDigits: 4 }).format(value);

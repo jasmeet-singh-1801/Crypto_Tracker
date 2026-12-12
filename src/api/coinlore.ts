@@ -23,25 +23,47 @@ const PAPRIKA_IDS: Record<string, string> = {
   "cro-crypto-com-chain": "cro-cryptocom-chain",
 };
 
-/** CoinLore sends amounts as text. */
 const toNumber = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : v);
 
 function parseCoin(raw: unknown): Coin | undefined {
   if (!isRecord(raw)) return undefined;
   const { symbol, name, nameid, rank } = raw;
   const [price, marketCap, volume24h, change24h, totalSupply, maxSupply] = [
-    raw.price_usd, raw.market_cap_usd, raw.volume_24h_usd, raw.percent_change_24h, raw.total_supply, raw.max_supply,
+    raw.price_usd,
+    raw.market_cap_usd,
+    raw.volume_24h_usd,
+    raw.percent_change_24h,
+    raw.total_supply,
+    raw.max_supply,
   ].map(toNumber);
-  if (typeof symbol !== "string" || typeof name !== "string" || typeof nameid !== "string" || !isNumber(rank)
-    || !isNumber(price) || !isNumber(marketCap) || !isNumber(volume24h) || !isNumber(change24h)) return undefined;
+  if (
+    typeof symbol !== "string" ||
+    typeof name !== "string" ||
+    typeof nameid !== "string" ||
+    !isNumber(rank) ||
+    !isNumber(price) ||
+    !isNumber(marketCap) ||
+    !isNumber(volume24h) ||
+    !isNumber(change24h)
+  )
+    return undefined;
   const id = `${symbol.toLowerCase()}-${nameid}`;
   return {
-    id: PAPRIKA_IDS[id] ?? id, source: "CoinLore", name, symbol, rank, price, marketCap, volume24h, change24h,
+    id: PAPRIKA_IDS[id] ?? id,
+    source: "CoinLore",
+    name,
+    symbol,
+    rank,
+    price,
+    marketCap,
+    volume24h,
+    change24h,
     // Not used: on 2026-12-12 it had the wrong sign for most coins. Binance supplies it where possible.
     change7d: null,
     totalSupply: isNumber(totalSupply) && totalSupply > 0 ? totalSupply : null,
     maxSupply: isNumber(maxSupply) && maxSupply > 0 ? maxSupply : null,
-    allTimeHigh: null, allTimeHighDate: null,
+    allTimeHigh: null,
+    allTimeHighDate: null,
   };
 }
 
@@ -55,8 +77,13 @@ export async function fetchCoinLoreCoins(signal?: AbortSignal): Promise<Coin[]> 
 export async function fetchCoinLoreSummary(signal?: AbortSignal): Promise<MarketSummary> {
   const raw = await getJson(`${BASE}/global/`, signal);
   const data = isRecord(raw) && isRecord(raw.data) ? raw.data : {};
-  const [marketCap, volume24h, bitcoinShare, marketCapChange24h] =
-    [data.total_mcap, data.total_volume, data.btc_d, data.mcap_change].map(toNumber);
-  if (!isNumber(marketCap) || !isNumber(volume24h) || !isNumber(bitcoinShare) || !isNumber(marketCapChange24h)) throw new ApiError(NO_DATA);
+  const [marketCap, volume24h, bitcoinShare, marketCapChange24h] = [
+    data.total_mcap,
+    data.total_volume,
+    data.btc_d,
+    data.mcap_change,
+  ].map(toNumber);
+  if (!isNumber(marketCap) || !isNumber(volume24h) || !isNumber(bitcoinShare) || !isNumber(marketCapChange24h))
+    throw new ApiError(NO_DATA);
   return { marketCap, volume24h, bitcoinShare, marketCapChange24h };
 }

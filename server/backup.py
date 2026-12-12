@@ -21,7 +21,6 @@ def backups() -> list[Path]:
 
 
 def last_backup() -> str | None:
-    """Day of the newest copy."""
     copies = backups()
     return copies[-1].stem.removeprefix("crypto-") if copies else None
 

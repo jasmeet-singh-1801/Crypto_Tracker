@@ -1,5 +1,8 @@
 const PREFIX = "crypto-tracker:";
-/** Older prices could fail the price check in api/binance.ts, which would hide the history of a coin that moved a lot. */
+/**
+ * Older prices could fail the price check in api/binance.ts, which would hide the history of a coin that
+ * moved a lot.
+ */
 const MAX_AGE = 3_600_000;
 
 interface Saved<T> {

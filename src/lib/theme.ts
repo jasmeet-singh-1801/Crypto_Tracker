@@ -1,4 +1,7 @@
-/** All my websites share an address, so they share this key and a visitor chooses only once. index.html reads it first. */
+/**
+ * All my websites share an address, so they share this key and a visitor chooses only once. index.html
+ * reads it first.
+ */
 const KEY = "theme";
 type Theme = "dark" | "light";
 

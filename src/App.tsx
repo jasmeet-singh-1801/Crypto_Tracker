@@ -14,15 +14,16 @@ const CoinPage = lazy(() => import("./pages/CoinPage"));
 const ComparePage = lazy(() => import("./pages/ComparePage"));
 const ForecastPage = lazy(() => import("./pages/ForecastPage"));
 
-const createClient = () => new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      // Repeating a request does not help when the coin is unknown or the limit is reached.
-      retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status && error.status < 500),
+const createClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        // Repeating a request does not help when the coin is unknown or the limit is reached.
+        retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status && error.status < 500),
+      },
     },
-  },
-});
+  });
 
 /** A new page starts at the top; going back keeps the browser's own position. */
 function useScrollToTop() {
@@ -48,7 +49,14 @@ export function App() {
               <Route path="/coins/:id" element={<CoinPage />} />
               <Route path="/compare" element={<ComparePage />} />
               <Route path="/forecast" element={<ForecastPage />} />
-              <Route path="*" element={<p>This page does not exist. <Link to="/market">See all coins</Link></p>} />
+              <Route
+                path="*"
+                element={
+                  <p>
+                    This page does not exist. <Link to="/market">See all coins</Link>
+                  </p>
+                }
+              />
             </Routes>
           </Suspense>
         </main>

@@ -3,6 +3,8 @@ const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "U
 const shortDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export const formatDay = (time: number) => day.format(time);
+/** The same for a date as text, for example 2026-12-04. */
+export const formatDate = (date: string) => formatDay(Date.parse(date));
 export const formatShortDay = (time: number) => shortDay.format(time);
 
 /** A moment in the visitor's own time zone. */

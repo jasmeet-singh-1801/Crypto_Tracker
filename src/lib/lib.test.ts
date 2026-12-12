@@ -75,7 +75,9 @@ describe("formatting", () => {
 });
 
 describe("coin lists", () => {
-  const coins = [1, 2, 3, 4].map((rank) => parseCoin(rawTicker(rank, rank === 3 ? { name: "Bitcoin", symbol: "BTC" } : {}))!);
+  const coins = [1, 2, 3, 4].map((rank) =>
+    parseCoin(rawTicker(rank, rank === 3 ? { name: "Bitcoin", symbol: "BTC" } : {}))!,
+  );
 
   it("searches names and symbols in any case", () => {
     expect(searchCoins(coins, " bitC ").map((c) => c.rank)).toEqual([3]);
@@ -90,7 +92,8 @@ describe("coin lists", () => {
 
   it("puts unknown values last in both directions", () => {
     const mixed = coins.map((c) => (c.rank === 2 ? { ...c, change7d: null } : c));
-    for (const descending of [true, false]) expect(sortCoins(mixed, { key: "change7d", descending }).at(-1)!.rank).toBe(2);
+    for (const descending of [true, false])
+      expect(sortCoins(mixed, { key: "change7d", descending }).at(-1)!.rank).toBe(2);
   });
 
   it("counts a partly filled last page", () => {
@@ -131,7 +134,9 @@ describe("forecast", () => {
     expect(withToday).toEqual(finished);
     // Sums of 90 logarithms differ from Python's in the last digit.
     const low = expect.closeTo(prices[99]! * Math.exp(parity.expected.low), 10);
-    expect(finished).toMatchObject({ forecast: { from: start + 99 * DAY, until: start + 106 * DAY, base: prices[99], low } });
+    expect(finished).toMatchObject({
+      forecast: { from: start + 99 * DAY, until: start + 106 * DAY, base: prices[99], low },
+    });
   });
 
   it("needs exactly 91 finished days", () => {
@@ -156,14 +161,27 @@ describe("forecast", () => {
 describe("compare", () => {
   it("keeps only the times every coin has", () => {
     const rows = alignPrices([series([1, 2, 3, 4]), series([10, 20, 30, 40]).slice(1, 3)]);
-    expect(rows).toEqual([{ time: DAY, prices: [2, 10 * 2] }, { time: 2 * DAY, prices: [3, 30] }]);
+    expect(rows).toEqual([
+      { time: DAY, prices: [2, 10 * 2] },
+      { time: 2 * DAY, prices: [3, 30] },
+    ]);
     expect(alignPrices([])).toEqual([]);
   });
 
   it("finds perfect, opposite and undefined correlation", () => {
     const a = [1, 2, 3, 2, 5];
-    expect(returnCorrelation(a, a.map((p) => p * 7))).toBeCloseTo(1, 12);
-    expect(returnCorrelation(a, a.map((p) => 1 / p))).toBeCloseTo(-1, 12);
+    expect(
+      returnCorrelation(
+        a,
+        a.map((p) => p * 7),
+      ),
+    ).toBeCloseTo(1, 12);
+    expect(
+      returnCorrelation(
+        a,
+        a.map((p) => 1 / p),
+      ),
+    ).toBeCloseTo(-1, 12);
     expect(returnCorrelation(a, [1, 1, 1, 1, 1])).toBeUndefined();
   });
 });

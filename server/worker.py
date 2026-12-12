@@ -123,8 +123,6 @@ def run_once(now: datetime) -> None:
     if failed:
         problems.append(f"Could not update {', '.join(failed)}")
     due = next_training(now)
-    with connect() as db:
-        waiting = db.execute("SELECT count(*) FROM forecasts WHERE actual IS NULL").fetchone()[0]
     try:
         if copy := back_up(now):
             log.info("Backup: saved %s", copy.name)
@@ -136,10 +134,14 @@ def run_once(now: datetime) -> None:
             "INSERT OR REPLACE INTO last_round (id, finished_at, next_training, problems) VALUES (1, ?, ?, ?)",
             (datetime.now(UTC).isoformat(), due.isoformat(), json.dumps(problems)),
         )
+        waiting = db.execute("SELECT count(*) FROM forecasts WHERE actual IS NULL").fetchone()[0]
     log.info(
         "Round finished: %d new forecasts, %d compared with the real price, %d waiting for a result, %d problems. "
         "Next training from %s UTC",
-        *(saved, checked, waiting, len(problems)),
+        saved,
+        checked,
+        waiting,
+        len(problems),
         due.strftime("%Y-%m-%d %H:%M"),
     )
 

@@ -1,5 +1,4 @@
-import type { PastForecast } from "../lib/forecast";
-import { isInside } from "../lib/forecast";
+import { isInside, type PastForecast } from "../lib/forecast";
 
 const WIDTH = 1040;
 const HEIGHT = 260;
@@ -17,10 +16,19 @@ export function RecordStrip({ forecasts }: { forecasts: PastForecast[] }) {
         const x = (i + 0.5) * step;
         return (
           <g key={f.time}>
-            <rect x={x - step * 0.36} y={y(f.high)} width={step * 0.72} height={y(f.low) - y(f.high)} rx="3" className="range" />
-            {isInside(f)
-              ? <circle cx={x} cy={y(f.actual)} r="4.5" className="hit" />
-              : <path d={`M${x} ${y(f.actual) - 7}l7 12h-14z`} className="miss" />}
+            <rect
+              x={x - step * 0.36}
+              y={y(f.high)}
+              width={step * 0.72}
+              height={y(f.low) - y(f.high)}
+              rx="3"
+              className="range"
+            />
+            {isInside(f) ? (
+              <circle cx={x} cy={y(f.actual)} r="4.5" className="hit" />
+            ) : (
+              <path d={`M${x} ${y(f.actual) - 7}l7 12h-14z`} className="miss" />
+            )}
           </g>
         );
       })}

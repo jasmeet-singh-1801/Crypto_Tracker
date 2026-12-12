@@ -9,11 +9,16 @@ function MoverList({ title, coins }: { title: string; coins: Coin[] }) {
   return (
     <section className="panel">
       <h2>{title}</h2>
-      {coins.length === 0 ? <p>None in the last 24 hours.</p> : (
+      {coins.length === 0 ? (
+        <p>None in the last 24 hours.</p>
+      ) : (
         <ol>
           {coins.map((c) => (
             <li key={c.id}>
-              <Link to={`/coins/${c.id}`}><img src={logoUrl(c.id)} alt="" width="24" height="24" />{c.name}</Link>
+              <Link to={`/coins/${c.id}`}>
+                <img src={logoUrl(c.id)} alt="" width="24" height="24" />
+                {c.name}
+              </Link>
               <Change percent={c.change24h} />
             </li>
           ))}

@@ -18,27 +18,36 @@ export const RANGES = [
   { days: 365, label: "1 year" },
 ] as const;
 
-/** Tries the second source when the first fails. If both fail, reports the first error. */
+/** If both sources fail, the first error is reported. */
 async function withFallback<T>(first: () => Promise<T>, second: () => Promise<T>): Promise<T> {
   try {
     return await first();
   } catch (error) {
-    return second().catch(() => { throw error; });
+    return second().catch(() => {
+      throw error;
+    });
   }
 }
 
-const savedCoins = () => loadSaved("coins", (d): d is Coin[] => (
-  Array.isArray(d) && d.length > 0 && d.every((c) => isRecord(c) && typeof c.id === "string" && isNumber(c.price))
-));
-const savedSummary = () => loadSaved("summary", (d): d is MarketSummary => isRecord(d) && isNumber(d.marketCap) && isNumber(d.bitcoinShare));
+const savedCoins = () =>
+  loadSaved(
+    "coins",
+    (d): d is Coin[] =>
+      Array.isArray(d) && d.length > 0 && d.every((c) => isRecord(c) && typeof c.id === "string" && isNumber(c.price)),
+  );
+const savedSummary = () =>
+  loadSaved("summary", (d): d is MarketSummary => isRecord(d) && isNumber(d.marketCap) && isNumber(d.bitcoinShare));
 
 export const topCoinsQuery = queryOptions({
   queryKey: ["coins"],
   queryFn: async ({ signal }) => {
-    const coins = await withFallback(() => fetchTopCoins(signal), async () => {
-      const list = await fetchCoinLoreCoins(signal);
-      return addWeeklyChanges(list, signal).catch(() => list);
-    });
+    const coins = await withFallback(
+      () => fetchTopCoins(signal),
+      async () => {
+        const list = await fetchCoinLoreCoins(signal);
+        return addWeeklyChanges(list, signal).catch(() => list);
+      },
+    );
     save("coins", coins);
     return coins;
   },
@@ -49,23 +58,31 @@ export const topCoinsQuery = queryOptions({
 });
 
 /** Starts from the coin list when it is loaded, which saves one of the few requests CoinPaprika allows. */
-export const coinQuery = (id: string, client: QueryClient) => queryOptions({
-  queryKey: ["coin", id],
-  queryFn: ({ signal }) => withFallback(() => fetchCoin(id, signal), async () => {
-    const coin = (await fetchCoinLoreCoins(signal)).find((c) => c.id === id);
-    if (!coin) throw new ApiError("This coin was not found.", 404);
-    return coin;
-  }),
-  staleTime: 5 * MINUTE,
-  refetchInterval: 5 * MINUTE,
-  initialData: () => (client.getQueryData(topCoinsQuery.queryKey) ?? savedCoins()?.data)?.find((c) => c.id === id),
-  initialDataUpdatedAt: () => client.getQueryState(topCoinsQuery.queryKey)?.dataUpdatedAt ?? savedCoins()?.time,
-});
+export const coinQuery = (id: string, client: QueryClient) =>
+  queryOptions({
+    queryKey: ["coin", id],
+    queryFn: ({ signal }) =>
+      withFallback(
+        () => fetchCoin(id, signal),
+        async () => {
+          const coin = (await fetchCoinLoreCoins(signal)).find((c) => c.id === id);
+          if (!coin) throw new ApiError("This coin was not found.", 404);
+          return coin;
+        },
+      ),
+    staleTime: 5 * MINUTE,
+    refetchInterval: 5 * MINUTE,
+    initialData: () => (client.getQueryData(topCoinsQuery.queryKey) ?? savedCoins()?.data)?.find((c) => c.id === id),
+    initialDataUpdatedAt: () => client.getQueryState(topCoinsQuery.queryKey)?.dataUpdatedAt ?? savedCoins()?.time,
+  });
 
 export const marketSummaryQuery = queryOptions({
   queryKey: ["summary"],
   queryFn: async ({ signal }) => {
-    const summary = await withFallback(() => fetchMarketSummary(signal), () => fetchCoinLoreSummary(signal));
+    const summary = await withFallback(
+      () => fetchMarketSummary(signal),
+      () => fetchCoinLoreSummary(signal),
+    );
     save("summary", summary);
     return summary;
   },
@@ -74,11 +91,12 @@ export const marketSummaryQuery = queryOptions({
   staleTime: 15 * MINUTE,
 });
 
-export const coinInfoQuery = (id: string) => queryOptions({
-  queryKey: ["info", id],
-  queryFn: ({ signal }) => fetchCoinInfo(id, signal),
-  staleTime: Infinity,
-});
+export const coinInfoQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["info", id],
+    queryFn: ({ signal }) => fetchCoinInfo(id, signal),
+    staleTime: Infinity,
+  });
 
 /** The server's model and live record. Use it with the bundled model as a replacement. */
 export const forecastDataQuery = queryOptions({
@@ -105,24 +123,25 @@ export const ratesQuery = queryOptions({
 type HistoryCoin = Pick<Coin, "id" | "symbol" | "price">;
 const historyStaleTime = (days: number) => (days === 1 ? 10 : 60) * MINUTE;
 
-/** History from Binance only, for lists that load many coins at once. */
-export const binanceHistoryQuery = (coin: HistoryCoin, days: number) => queryOptions({
-  // The price only checks the answer; with it in the key, every price update would load the history again.
-  queryKey: ["binance", coin.id, days],
-  queryFn: ({ signal }) => fetchBinanceHistory(coin, days, signal),
-  staleTime: historyStaleTime(days),
-  retry: false,
-});
+/** For lists that load many coins at once, which CoinPaprika's limit does not allow. */
+export const binanceHistoryQuery = (coin: HistoryCoin, days: number) =>
+  queryOptions({
+    // The price only checks the answer; with it in the key, every price update would load the history again.
+    queryKey: ["binance", coin.id, days],
+    queryFn: ({ signal }) => fetchBinanceHistory(coin, days, signal),
+    staleTime: historyStaleTime(days),
+    retry: false,
+  });
 
-/** History from Binance, or from CoinPaprika for coins that Binance does not trade. */
-export const historyQuery = (coin: HistoryCoin, days: number, client: QueryClient) => queryOptions({
-  queryKey: ["history", coin.id, days],
-  queryFn: async ({ signal }): Promise<History> => {
-    try {
-      return { source: "Binance", points: await client.fetchQuery(binanceHistoryQuery(coin, days)) };
-    } catch {
-      return { source: "CoinPaprika", points: await fetchPaprikaHistory(coin.id, days, signal) };
-    }
-  },
-  staleTime: historyStaleTime(days),
-});
+export const historyQuery = (coin: HistoryCoin, days: number, client: QueryClient) =>
+  queryOptions({
+    queryKey: ["history", coin.id, days],
+    queryFn: async ({ signal }): Promise<History> => {
+      try {
+        return { source: "Binance", points: await client.fetchQuery(binanceHistoryQuery(coin, days)) };
+      } catch {
+        return { source: "CoinPaprika", points: await fetchPaprikaHistory(coin.id, days, signal) };
+      }
+    },
+    staleTime: historyStaleTime(days),
+  });

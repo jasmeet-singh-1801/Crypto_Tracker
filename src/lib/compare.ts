@@ -4,10 +4,12 @@ import type { PricePoint } from "../types";
 export function alignPrices(series: PricePoint[][]): { time: number; prices: number[] }[] {
   const [first, ...rest] = series.map((points) => new Map(points.map((p) => [p.time, p.price])));
   if (!first) return [];
-  return [...first].flatMap(([time, price]) => {
-    const others = rest.map((m) => m.get(time));
-    return others.every((p) => p !== undefined) ? [{ time, prices: [price, ...others] }] : [];
-  }).sort((a, b) => a.time - b.time);
+  return [...first]
+    .flatMap(([time, price]) => {
+      const others = rest.map((m) => m.get(time));
+      return others.every((p) => p !== undefined) ? [{ time, prices: [price, ...others] }] : [];
+    })
+    .sort((a, b) => a.time - b.time);
 }
 
 /**

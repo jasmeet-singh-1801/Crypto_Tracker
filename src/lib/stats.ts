@@ -2,12 +2,11 @@ import type { PricePoint } from "../types";
 
 const YEAR_MS = 365 * 24 * 3_600_000;
 
+/** All values are fractions: 0.1 means 10%. */
 interface RiskStats {
-  /** Price change over the period, as a fraction. */
   change: number;
-  /** Largest fall from an earlier high, as a fraction between 0 and 1. */
+  /** Largest fall from an earlier high. */
   maxDrawdown: number;
-  /** Annualised standard deviation of log returns, as a fraction. */
   volatility: number;
 }
 
